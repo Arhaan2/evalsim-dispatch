@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {FRIDAY_GUARD_CARD_VERSION,PREPOSITION_CARD_VERSION,SWITCH_COST_CARD_VERSION,ADD_GUARD_CARD_VERSION,MOVE_RECALL_CARD_VERSION,LONG_MOVE_CARD_VERSION,SHORT_DEFAULT_CARD_VERSION,scorecardBaselines,LONG_REPAIR_CARD_VERSION,makeCard,cardURL,parseCardHash,exportCard,cardMarkup,representativeWeeks} from "../docs/lib/closure-scorecard.js";
+import {FRIDAY_RETURN_CARD_VERSION,FRIDAY_GUARD_CARD_VERSION,PREPOSITION_CARD_VERSION,SWITCH_COST_CARD_VERSION,ADD_GUARD_CARD_VERSION,MOVE_RECALL_CARD_VERSION,LONG_MOVE_CARD_VERSION,SHORT_DEFAULT_CARD_VERSION,scorecardBaselines,LONG_REPAIR_CARD_VERSION,makeCard,cardURL,parseCardHash,exportCard,cardMarkup,representativeWeeks} from "../docs/lib/closure-scorecard.js";
 import {createClosureWeek} from "../docs/lib/closure-world.js";
 import {replayWeek} from "../docs/lib/closure-view.js";
 
@@ -183,4 +183,20 @@ test("Friday protection scorecards carry exact Friday counts and reproduce both 
   assert(html.includes("fridayguard.html#own-agent") && html.includes("Friday contracts served by only one dispatcher"));
   assert.throws(()=>cardURL({...card,friday:{...card.friday,total:0}}));
   assert.throws(()=>cardURL({...card,friday:{total:1,counts:[]}}));
+});
+
+test("Friday morning cards compare signed contracts, the incumbent and the previous Friday guard",()=>{
+  const report=makeReport(), keys=scorecardBaselines(FRIDAY_RETURN_CARD_VERSION);
+  Object.assign(report.summary.all.comparisons,{previous:pair,fit211:pair,frozen73:pair,guard73:pair,rl:pair});
+  report.summary.all.friday={agentTotal:1,comparisons:Object.fromEntries(keys.map(key=>[key,{saved:1,lost:0,perWeek95:[1,1]}]))};
+  const row={...reference,previous:wait,fit211:wait,frozen73:greedy,guard73:greedy};
+  const card=makeCard(report,{cases:[row]},digest,digest,FRIDAY_RETURN_CARD_VERSION);
+  const link=new URL(cardURL(card));
+  assert.equal(link.pathname,"/evalsim-dispatch/fridayreturn.html");
+  assert.deepEqual(parseCardHash(link.hash), card);
+  assert.throws(()=>cardURL({...card,v:FRIDAY_GUARD_CARD_VERSION}));
+  const week=replayWeek(row,card.examples[0].actions,keys);
+  const html=exportCard(card,[week]);
+  assert.equal(week.friday.length,7);
+  for(const text of ["Friday AM","Friday PM","Friday morning RL","Previous Friday guard","fridayreturn.html#own-agent"])assert(html.includes(text));
 });
