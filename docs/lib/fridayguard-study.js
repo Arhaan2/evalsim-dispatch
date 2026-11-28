@@ -30,15 +30,15 @@ export function fridayMask(actions) {
   const signed=id=>id.split("|").includes("C");
   return Number(signed(actions[8]))+2*Number(signed(actions[9]));
 }
-export function fridayGuardMetadata(reference,entrant) {
-  const masks=Object.fromEntries(FRIDAYGUARD_REFERENCES.map(k=>[k,fridayMask(reference[k].actions)]));
+export function fridayGuardMetadata(reference,entrant,references=FRIDAYGUARD_REFERENCES) {
+  const masks=Object.fromEntries(references.map(k=>[k,fridayMask(reference[k].actions)]));
   return {masks:{...masks,agent:fridayMask(entrant.actions)}};
 }
 const bitCounts=[0,1,1,2];
-export function summarizeFriday(rows) {
+export function summarizeFriday(rows,references=FRIDAYGUARD_REFERENCES) {
   const agentTotal=rows.reduce((n,r)=>n+bitCounts[r.masks.agent],0);
   const comparisons={};
-  for(const key of FRIDAYGUARD_REFERENCES) {
+  for(const key of references) {
     let saved=0,lost=0,differentTotals=false;
     const weeks=rows.map(({family,masks})=>{
       saved+=bitCounts[masks.agent&~masks[key]];
