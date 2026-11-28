@@ -1,6 +1,12 @@
 # EvalSim DISPATCH
 
-[Read the Friday protection study](https://arhaan2.github.io/evalsim-dispatch/fridayguard.html#results) · [Benchmark your dispatcher](https://arhaan2.github.io/evalsim-dispatch/fridayguard.html#own-agent) · [Play “Can you save Friday’s delivery?”](https://arhaan2.github.io/evalsim-dispatch/preposition.html#play) · [Browse DISPATCH studies](https://arhaan2.github.io/evalsim-dispatch/studies.html) · [Try the take-or-wait challenge](https://arhaan2.github.io/evalsim-site/#take-or-wait)
+[Read the Friday morning study](https://arhaan2.github.io/evalsim-dispatch/fridayreturn.html#results) · [Benchmark your dispatcher](https://arhaan2.github.io/evalsim-dispatch/fridayreturn.html#own-agent) · [Play “Can you save Friday’s delivery?”](https://arhaan2.github.io/evalsim-dispatch/preposition.html#play) · [Browse DISPATCH studies](https://arhaan2.github.io/evalsim-dispatch/studies.html) · [Try the take-or-wait challenge](https://arhaan2.github.io/evalsim-site/#take-or-wait)
+
+## Can Friday morning dispatch improve deliveries and preserve weekly earnings?
+
+The fleet followed frozen positioning fit 101 through Thursday, then used learned afternoon demand and repair probabilities to decide where to send its trucks on Friday morning. On **32,768 fresh simulated closure weeks**, the primary served 535 Friday loads that positioning fit 211 missed and missed 429 that fit 211 served, a net **106 extra Friday deliveries**. It earned **9,239 more credits** than the rolling planner, or +0.282 per week (paired 95% interval +0.044 to +0.516). All three independent fits cleared both comparisons. [Fresh results and replays](https://arhaan2.github.io/evalsim-dispatch/fridayreturn.html#friday)
+
+The primary made a different dispatch on 1,621 Friday mornings. Compared with frozen fit 101, it delivered **100 more contracts** and earned **7,654 fewer credits**. Morning changes cost 8,828 credits and afternoon dispatch recovered 1,174. It passed three of four preregistered tests. The same decision rule using the planner’s probabilities matched fit 101’s earnings and Friday deliveries. Frozen fit 101 earned 16,893 more credits than the planner on these weeks. [Matched control and forecasts](https://arhaan2.github.io/evalsim-dispatch/fridayreturn.html#methods) · [Benchmark guide](FRIDAYRETURN.md)
 
 ## Can the fleet protect Friday deliveries and keep fit 101’s weekly gains?
 
