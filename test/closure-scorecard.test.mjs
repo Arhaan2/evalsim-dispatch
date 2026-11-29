@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {FRIDAY_RETURN_CARD_VERSION,FRIDAY_GUARD_CARD_VERSION,PREPOSITION_CARD_VERSION,SWITCH_COST_CARD_VERSION,ADD_GUARD_CARD_VERSION,MOVE_RECALL_CARD_VERSION,LONG_MOVE_CARD_VERSION,SHORT_DEFAULT_CARD_VERSION,scorecardBaselines,LONG_REPAIR_CARD_VERSION,makeCard,cardURL,parseCardHash,exportCard,cardMarkup,representativeWeeks} from "../docs/lib/closure-scorecard.js";
+import {REOPEN_SWITCH_CARD_VERSION,FRIDAY_RETURN_CARD_VERSION,FRIDAY_GUARD_CARD_VERSION,PREPOSITION_CARD_VERSION,SWITCH_COST_CARD_VERSION,ADD_GUARD_CARD_VERSION,MOVE_RECALL_CARD_VERSION,LONG_MOVE_CARD_VERSION,SHORT_DEFAULT_CARD_VERSION,scorecardBaselines,LONG_REPAIR_CARD_VERSION,makeCard,cardURL,parseCardHash,exportCard,cardMarkup,representativeWeeks} from "../docs/lib/closure-scorecard.js";
 import {createClosureWeek} from "../docs/lib/closure-world.js";
 import {replayWeek} from "../docs/lib/closure-view.js";
 
@@ -199,4 +199,18 @@ test("Friday morning cards compare signed contracts, the incumbent and the previ
   const html=exportCard(card,[week]);
   assert.equal(week.friday.length,7);
   for(const text of ["Friday AM","Friday PM","Friday morning RL","Previous Friday guard","fridayreturn.html#own-agent"])assert(html.includes(text));
+});
+
+test("reopened-depot cards compare the same weeks with both unconditional switching policies",()=>{
+  const report=makeReport(),keys=scorecardBaselines(REOPEN_SWITCH_CARD_VERSION);
+  Object.assign(report.summary.all.comparisons,{previous:pair,fit211:pair,always:pair,return73:pair,rl:pair});
+  report.summary.all.friday={agentTotal:1,comparisons:Object.fromEntries(keys.map(key=>[key,{saved:1,lost:0,perWeek95:[1,1]}]))};
+  const row={...reference,previous:wait,fit211:wait,always:greedy,return73:greedy};
+  const card=makeCard(report,{cases:[row]},digest,digest,REOPEN_SWITCH_CARD_VERSION);
+  const link=new URL(cardURL(card));
+  assert.equal(link.pathname,"/evalsim-dispatch/reopenswitch.html");
+  assert.deepEqual(parseCardHash(link.hash),card);
+  const week=replayWeek(row,card.examples[0].actions,keys),html=exportCard(card,[week]);
+  assert.equal(week.friday.length,7);
+  for(const word of ["Friday AM","Friday PM","Reopened switch RL","Always take the reopened offer","Unrestricted Friday morning fit 73","never switch","reopenswitch.html#own-agent"])assert(html.includes(word));
 });

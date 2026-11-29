@@ -9,16 +9,18 @@ export const SHORT_DEFAULT_CARD_VERSION = "shortdefault-v1.0.0";
 export const LONG_MOVE_CARD_VERSION = "longmove-v1.0.0";
 export const MOVE_RECALL_CARD_VERSION = "moverecall-v1.0.0";
 export const SWITCH_COST_CARD_VERSION = "switchcost-v1.0.0";
+export const REOPEN_SWITCH_CARD_VERSION = "reopenswitch-v1.0.0";
 export const FRIDAY_RETURN_CARD_VERSION = "fridayreturn-v1.0.0";
 export const FRIDAY_GUARD_CARD_VERSION = "fridayguard-v1.0.0";
 export const PREPOSITION_CARD_VERSION = "preposition-v1.0.0";
 export const ADD_GUARD_CARD_VERSION = "addguard-v1.0.0";
-const baselineLabels = {guard73:"Previous Friday guard",fit211:"Frozen fit 211",frozen73:"Frozen fit 73",original:"Move-recall RL",planner:"Rolling planner",flatRisk:"Constant penalty",shortGate:"Short-trained default",previous:"Previous detector"};
+const baselineLabels = {always:"Always take the reopened offer",return73:"Unrestricted Friday morning fit 73",guard73:"Previous Friday guard",fit211:"Frozen fit 211",frozen73:"Frozen fit 73",original:"Move-recall RL",planner:"Rolling planner",flatRisk:"Constant penalty",shortGate:"Short-trained default",previous:"Previous detector"};
 const twoBaselines = Object.freeze(["planner","flatRisk"]);
 const threeBaselines = Object.freeze([...twoBaselines,"shortGate"]);
 const editions = new Map([
   [CARD_VERSION, {page:"closure", title:"Depot closure", reference:"Closure RL", baselines:twoBaselines}],
   [LONG_REPAIR_CARD_VERSION, {page:"longrepair", title:"Longer depot repairs", reference:"Long-repair RL", baselines:twoBaselines}],
+  [REOPEN_SWITCH_CARD_VERSION, {page:"reopenswitch", title:"When a depot reopens", reference:"Reopened switch RL", previousLabel:"Frozen fit 101 · never switch", friday:true, baselines:Object.freeze(["planner","fit211","previous","always","return73","rl"])}],
   [FRIDAY_RETURN_CARD_VERSION, {page:"fridayreturn", title:"The Friday morning dispatch", reference:"Friday morning RL", previousLabel:"Frozen fit 101", friday:true, baselines:Object.freeze(["planner","fit211","previous","frozen73","guard73","rl"])}],
   [FRIDAY_GUARD_CARD_VERSION, {friday:true, page:"fridayguard", title:"Protecting Friday deliveries", reference:"Friday protection RL", previousLabel:"Frozen fit 101", baselines:Object.freeze(["planner","fit211","frozen73","previous"])}],
   [PREPOSITION_CARD_VERSION, {page:"preposition", title:"Friday delivery challenge", reference:"Preposition RL", previousLabel:"Frozen fit 73", baselines:Object.freeze([...threeBaselines,"previous"])}],

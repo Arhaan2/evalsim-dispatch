@@ -1,0 +1,6 @@
+.reopenswitch .shift-sheet {margin:1.3rem 0}
+.reopenswitch .shift-sheet > h3 {margin:0;font-size:clamp(1.25rem,2.7vw,1.85rem)}
+.reopenswitch .notice-board h4 {font-weight:550}
+.reopenswitch .shift-choice button {padding:.75rem .9rem}
+.reopenswitch .call-row[hidden] {display:none}
+.reopenswitch .call-status:not(:empty) {padding:.7rem 1rem;background:var(--soft)}
