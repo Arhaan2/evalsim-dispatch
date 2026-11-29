@@ -73,6 +73,7 @@ import {loadFridayServiceBank} from "../docs/lib/fridayservice-study.js";
 import {makeFridayReturnPolicy} from "../docs/lib/fridayreturn-policy.js";
 import {makeReopenSwitchPolicy} from "../docs/lib/reopenswitch-policy.js";
 import {makeFridayServicePolicy} from "../docs/lib/fridayservice-policy.js";
+import {makeAggregateFridayPolicy} from "../docs/lib/fridayservice-aggregate-policy.js";
 import {selectionRunnerUp} from "../docs/lib/addguard-candidate.js";
 import {benchmarkSwitchCost, switchCostReferences, verifySwitchCostReport, SWITCHCOST_SUITE, SWITCHCOST_SPLITS, switchCostCases} from "../docs/lib/switchcost-benchmark.js";
 import {benchmarkMoveRecall, moveRecallReferences, verifyMoveRecallReport, MOVERECALL_SUITE, MOVERECALL_SPLITS, moveRecallCases} from "../docs/lib/moverecall-benchmark.js";
@@ -332,6 +333,7 @@ const usage = `Benchmark an agent on fixed DISPATCH freight shifts (Node.js 22+)
                           (use planner probabilities with the primary reopening gate's thresholds).
                           Friday Service offers always (take every reopened offer), previous (keep fit 101),
                           reopen73, planner, fit211, fit-73/101/211, publicPrior (no residual) and structureOnly (veto every switch allowed by the screen).
+                          Its separate aggregate arm offers challenger-73, challenger-101, challenger-211 and challenger-prior (primary, no new residuals).
                           Addguard offers validation, test, clean and archive. Use rl for the released continuation, previous for the frozen parent fit 73,
                           original for move-recall, or fit-73, fit-101 and fit-211 for the three continuations.
                           Run the separately reported exploratory 20% veto rule with --policy candidate-101.
@@ -588,6 +590,12 @@ async function main() {
   if (lab === labs.fridayservice) {
     available.publicPrior=makeFridayServicePolicy(weights.current,weights,{priorOnly:true});
     available.structureOnly=makeFridayServicePolicy(weights.current,weights,{structureOnly:true});
+    if (/^challenger-(73|101|211|prior)$/.test(policy)) {
+      const release=JSON.parse(await readFile(new URL("../docs/data/fridayservice/challengers.json",import.meta.url)));
+      const prior=policy==="challenger-prior",seed=prior?release.primarySeed:Number(policy.slice(11));
+      const fitted=await releaseFleetModel("fridayservice",seed,release.weightHashes[seed],"aggregate-fit");
+      available[policy]=makeAggregateFridayPolicy(fitted,weights,{priorOnly:prior});
+    }
   }
   if (lab === labs.addguard && policy === "candidate-101") {
     const release = await loadRelease("addguard");

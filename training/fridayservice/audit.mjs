@@ -9,6 +9,7 @@ import {chooseFleetPlanner} from "../../docs/lib/fleetweek-planner.js";
 import {makeFridayReturnPolicy} from "../../docs/lib/fridayreturn-policy.js";
 import {makeReopenSwitchPolicy} from "../../docs/lib/reopenswitch-policy.js";
 import {fridayServiceProposal,decideFridayService,creditResidual} from "../../docs/lib/fridayservice-policy.js";
+import {aggregateCorrections,priorFridayService,decideAggregateFriday} from "../../docs/lib/fridayservice-aggregate-policy.js";
 import {fleetWeekActions,fleetWeekBoardScenarios} from "../../docs/lib/fleetweek.js";
 import {loadFridayServiceBank} from "../../docs/lib/fridayservice-study.js";
 import {average,paired,publicFrames,replay} from "../fleetweek/audit-helpers.mjs";
@@ -16,6 +17,7 @@ import {checkNotices,openMoves} from "../fleetweek/audit-closures.mjs";
 import {verifyScores} from "../fleetweek/verify-split.mjs";
 import {hash} from "../fleetweek/score-helpers.mjs";
 import {checkpoints,data} from "./checkpoints.mjs";
+import {aggregateCheckpoints} from "./aggregate-checkpoints.mjs";
 
 const fresh=["service-relay","service-ramp","service-pivot","service-return","service-weave","service-exchange","service-transfer","service-circuit"];
 const manifests=[
@@ -24,8 +26,12 @@ const manifests=[
   ["clean",fresh,512,1870000000,null,null],["archive",["double-return"],4096,1880000000,null,null],
 ];
 const refs=["rl","always","previous","reopen73","planner","fit211"];
-const report=JSON.parse(await readFile(new URL("results.json",data)));
-const {weights,hashes,fits}=await checkpoints();
+const aggregate=process.argv[2]==="--challengers";
+assert(aggregate||process.argv.length===2,"Use --challengers for the second arm.");
+const original=JSON.parse(await readFile(new URL("results.json",data)));
+const report=aggregate?JSON.parse(await readFile(new URL("challengers.json",data))):original;
+if(aggregate){assert.equal(report.arm,"aggregate");assert.deepEqual(report.banks,original.banks);}
+const strict=await checkpoints(),{weights,hashes,fits}=aggregate?await aggregateCheckpoints():strict;
 assert.equal(report.suite,"dispatch-fridayservice-v1");
 assert.equal(report.primarySeed,73);assert.deepEqual(report.fitSeeds,[73,101,211]);
 assert.deepEqual(report.weightHashes,Object.fromEntries(fits.map(f=>[f.seed,f.sha])));
@@ -68,7 +74,23 @@ function auditCase(c,config) {
       assert.equal(p.fit211Id,ids.fit211);assert.equal(p.fit101Id,ids.previous);assert.equal(p.plannerId,ids.planner);
       assert.equal(p.disagreement,ids.always!==ids.previous);assert.equal(p.eligible,eligible);
       if(p.disagreement)verifyScreen(p,legal);
+      if(aggregate)ids.rl=decideFridayService(p,strict.fits[0].model);
       for(const [i,{model}] of fits.entries()) {
+        if(aggregate) {
+          function action(noLearning){
+            if(!p.disagreement)return ids.always;
+            const {alwaysVeto,minService,deliveryCredit,hurdle,share}=model.settings;
+            if(alwaysVeto)return ids.previous;
+            const delta=noLearning?{credit:0,service:0}:aggregateCorrections(p,model);
+            const net=p.priorCredit+share*delta.credit,served=priorFridayService(p)+share*delta.service;
+            return (minService===null||served>=minService)&&net+deliveryCredit*served>hurdle?ids.previous:ids.always;
+          }
+          const selected=action(false),prior=action(true);
+          assert.equal(decideAggregateFriday(p,model),selected);
+          assert.equal(decideAggregateFriday(p,model,{priorOnly:true}),prior);
+          ids["model"+i]=selected;ids["prior"+i]=prior;
+          continue;
+        }
         const {screen,hurdle,share,alwaysAccept}=model.settings;
         const pass=p.disagreement&&!alwaysAccept&&p.screens[screen];
         const selected=pass&&p.priorCredit+share*creditResidual(p.x,model)>hurdle?ids.previous:ids.always;
@@ -93,10 +115,10 @@ function auditCase(c,config) {
     if(record)assert.deepEqual(fridayNet,record.fridayNet);
     return {actions,ledger,fridayNet};
   }
-  for(const k of refs.slice(1))run(k,c[k]);
-  const paths=fits.map((_,i)=>run("model"+i,i===0?c.rl:undefined));
+  for(const k of aggregate?refs:refs.slice(1))run(k,c[k]);
+  const paths=fits.map((_,i)=>run("model"+i,i===0&&!aggregate?c.rl:undefined));
   const priors=fits.map((_,i)=>run("prior"+i));
-  const screens=fits.map((_,i)=>run("screen"+i));
+  const screens=aggregate?[]:fits.map((_,i)=>run("screen"+i));
   for(const path of [...paths,...priors,...screens]) {
     assert.deepEqual(path.actions.slice(0,8),c.previous.actions.slice(0,8));
     assert.deepEqual(path,path.actions[8]===c.previous.actions[8]?c.previous:c.always);
@@ -204,19 +226,23 @@ for(const [split,families,count,first,starts,durations] of manifests) {
     const j=Math.floor(i/count),config={family:families[j],seed:first+10000*j+i%count,closure:starts?{starts,durations}:null};
     for(const [key,value] of Object.entries(config))assert.deepEqual(c[key],value);
     const result=auditCase(c,config);
-    for(const [m,path] of result.paths.entries()){paths[m].push(path);priors[m].push(result.priors[m]);screens[m].push(result.screens[m]);}
+    for(const [m,path] of result.paths.entries()){paths[m].push(path);priors[m].push(result.priors[m]);if(!aggregate)screens[m].push(result.screens[m]);}
   }
-  assert.equal(s.closedAtEnd,cases.filter(c=>c.closedAtEnd).length);
-  for(const k of ["previous","fit211","always","reopen73"])checkPair(cases,cases.map(c=>c[k]),cases.map(c=>c.planner),s.baselineVsPlanner[k]);
+  if(!aggregate){
+    assert.equal(s.closedAtEnd,cases.filter(c=>c.closedAtEnd).length);
+    for(const k of ["previous","fit211","always","reopen73"])checkPair(cases,cases.map(c=>c[k]),cases.map(c=>c.planner),s.baselineVsPlanner[k]);
+  }
   for(const [i,f] of fits.entries()) {
     const rows=scoringRows(cases,paths[i]),stats=s.fits[i],av=average(rows,"agent");
     assert.equal(stats.seed,f.seed);assert.equal(stats.net,av.net);assert.equal(stats.onTime,av.onTime);
     checkStatistics(rows,stats);checkAbsolute(rows,"agent",stats.absolute);auditEvidence(cases,paths[i],stats);
     checkPair(cases,paths[i],priors[i],stats.matchedPrior.trainedVsPrior);
     checkPair(cases,priors[i],cases.map(c=>c.always),stats.matchedPrior.priorVsAlways);
-    checkPair(cases,paths[i],screens[i],stats.matchedScreen.trainedVsScreen);
-    checkPair(cases,screens[i],cases.map(c=>c.always),stats.matchedScreen.screenVsAlways);
-    assert.equal(stats.matchedScreen.changedVsScreen,paths[i].filter((p,j)=>p.actions[8]!==screens[i][j].actions[8]).length);
+    if(!aggregate){
+      checkPair(cases,paths[i],screens[i],stats.matchedScreen.trainedVsScreen);
+      checkPair(cases,screens[i],cases.map(c=>c.always),stats.matchedScreen.screenVsAlways);
+      assert.equal(stats.matchedScreen.changedVsScreen,paths[i].filter((p,j)=>p.actions[8]!==screens[i][j].actions[8]).length);
+    }
     assert.equal(stats.matchedPrior.changedVsPrior,paths[i].filter((p,j)=>p.actions[8]!==priors[i][j].actions[8]).length);
     if(i===0){
       const checkSection=(group,section)=>{
@@ -232,6 +258,6 @@ for(const [split,families,count,first,starts,durations] of manifests) {
       }
     }
   }
-  console.log("Audited",split,cases.length,"weeks,",14*cases.length,"policy paths, signed Friday scoreboards, both matched controls and the two whole-bank tests.");
+  console.log("Audited",aggregate?"aggregate":"strict",split,cases.length,"weeks,",(aggregate?12:14)*cases.length,"policy paths, exact Friday scoreboards, matched controls and the two whole-bank tests.");
 }
 assert.deepEqual(report.goals,report.splits.test.fits[0].goals);
