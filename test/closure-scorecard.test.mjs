@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {VETO_GUARD_CARD_VERSION,FRIDAY_SERVICE_CARD_VERSION,REOPEN_SWITCH_CARD_VERSION,FRIDAY_RETURN_CARD_VERSION,FRIDAY_GUARD_CARD_VERSION,PREPOSITION_CARD_VERSION,SWITCH_COST_CARD_VERSION,ADD_GUARD_CARD_VERSION,MOVE_RECALL_CARD_VERSION,LONG_MOVE_CARD_VERSION,SHORT_DEFAULT_CARD_VERSION,scorecardBaselines,LONG_REPAIR_CARD_VERSION,makeCard,cardURL,parseCardHash,exportCard,cardMarkup,representativeWeeks} from "../docs/lib/closure-scorecard.js";
+import {VETO_KEEP_CARD_VERSION,VETO_GUARD_CARD_VERSION,FRIDAY_SERVICE_CARD_VERSION,REOPEN_SWITCH_CARD_VERSION,FRIDAY_RETURN_CARD_VERSION,FRIDAY_GUARD_CARD_VERSION,PREPOSITION_CARD_VERSION,SWITCH_COST_CARD_VERSION,ADD_GUARD_CARD_VERSION,MOVE_RECALL_CARD_VERSION,LONG_MOVE_CARD_VERSION,SHORT_DEFAULT_CARD_VERSION,scorecardBaselines,LONG_REPAIR_CARD_VERSION,makeCard,cardURL,parseCardHash,exportCard,cardMarkup,representativeWeeks} from "../docs/lib/closure-scorecard.js";
 import {createClosureWeek} from "../docs/lib/closure-world.js";
 import {replayWeek} from "../docs/lib/closure-view.js";
 
@@ -240,4 +240,16 @@ test("veto guard scorecards distinguish the frozen parent and the new challenge 
   assert.deepEqual(parseCardHash(url.hash),card);
   const week=replayWeek(row,card.examples[0].actions,keys),html=exportCard(card,[week]);
   for(const word of ["Veto guard RL","Frozen aggregate service fit 211","Always take the reopened offer","Friday AM","Friday PM"])assert(html.includes(word));
+});
+
+test("veto retention scorecards distinguish the previous veto guard and the parent",()=>{
+  const report=makeReport(),keys=scorecardBaselines(VETO_KEEP_CARD_VERSION);
+  for(const key of keys)report.summary.all.comparisons[key]=pair;
+  report.summary.all.friday={agentTotal:1,comparisons:Object.fromEntries(keys.map(k=>[k,{saved:1,lost:0,perWeek95:[1,1]}]))};
+  const row={...reference,previous:wait,fit211:wait,always:greedy,reopen73:wait,parent211:greedy,guard73:wait};
+  const card=makeCard(report,{cases:[row]},digest,digest,VETO_KEEP_CARD_VERSION),url=new URL(cardURL(card));
+  assert.equal(url.pathname,"/evalsim-dispatch/vetokeep.html");
+  assert.deepEqual(parseCardHash(url.hash),card);
+  const week=replayWeek(row,card.examples[0].actions,keys),html=exportCard(card,[week]);
+  for(const word of ["New veto guard","Previous veto guard fit 73","Frozen aggregate service fit 211","Always take the reopened offer","Friday AM","Friday PM"])assert(html.includes(word));
 });

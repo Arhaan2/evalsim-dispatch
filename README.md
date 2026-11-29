@@ -1,6 +1,12 @@
 # EvalSim DISPATCH
 
-[Set a Friday service target](https://arhaan2.github.io/evalsim-dispatch/vetoguard.html#challenge) · [Benchmark your dispatcher](https://arhaan2.github.io/evalsim-dispatch/vetoguard.html#own-agent) · [Browse the study library](https://arhaan2.github.io/evalsim-dispatch/studies.html) · [Play the homepage challenge](https://arhaan2.github.io/evalsim-site/#take-or-wait)
+[Set a Friday service target](https://arhaan2.github.io/evalsim-dispatch/vetokeep.html#challenge) · [Benchmark your dispatcher](https://arhaan2.github.io/evalsim-dispatch/vetokeep.html#own-agent) · [Browse the study library](https://arhaan2.github.io/evalsim-dispatch/studies.html) · [Play the homepage challenge](https://arhaan2.github.io/evalsim-site/#take-or-wait)
+
+## Can the guard protect a good veto and catch a costly one?
+
+Across **131,072 fresh simulated weeks**, the primary guard earned **308 fewer net credits** and delivered **3 fewer Friday contracts** than frozen aggregate fit 211. Against taking every switch, the differences were **+230 credits and +10 Friday deliveries**. All four paired 95% intervals included zero. None of the three trained guards cleared a registered test. [Four registered results](https://arhaan2.github.io/evalsim-dispatch/vetokeep.html#results)
+
+On the same 188 parent vetoes, the new guard caught 14 of 61 service-harming vetoes and reversed 17 of 72 service-helping vetoes. The preceding guard caught 6 and reversed 11, respectively. Set a target or enter your own JavaScript or Python dispatcher. [Compare the decisions](https://arhaan2.github.io/evalsim-dispatch/vetokeep.html#controls) · [Benchmark guide](VETOKEEP.md)
 
 ## Which Friday vetoes should fit 211 give back?
 
