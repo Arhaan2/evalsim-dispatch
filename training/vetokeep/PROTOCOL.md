@@ -15,11 +15,13 @@ Judge the primary on all 131,072 fresh weeks. Count the two distinct signed Frid
 | Earn more weekly net credits | Frozen aggregate fit 211 | Strictly above zero |
 | Preserve Friday delivery count | Frozen aggregate fit 211 | At least zero deliveries per week |
 | Retain the earnings win | Take every switch | Strictly above zero |
-| Retain Friday service | Take every switch | At least zero deliveries per week |
+| Retain the Friday delivery win | Take every switch | Strictly above zero deliveries per week |
 
-Report strict improvement in Friday service separately whenever its lower endpoint exceeds zero. Use the established fleet bootstrap, 2,000 resamples of complete paired weeks within schedule, seed 9713. Include all zero differences. Both Friday loads stay inside their week. Inference is conditional on these sixteen fixed schedules. No service shortfall is allowed. A point win alone does not establish an interval-based win.
+Also report strict Friday improvement versus the parent (>0) and the original service-matching standard versus every switch (≥0). Use the established fleet bootstrap, 2,000 resamples of complete paired weeks within schedule, seed 9713. Include all zero differences. Both Friday loads stay inside their week. Inference is conditional on these sixteen fixed schedules. No service shortfall is allowed. A point win alone does not establish an interval-based win.
 
 Report decision overlap on the **same fresh vetoes** for the old and new guard. Count how many service-harming parent vetoes each reverses, and how many service-helping ones each keeps or gives up. Distinguish signed AM/PM swaps from a loss in the Friday total. Track newly corrected harms, old catches lost, old mistakes preserved or fixed, and the affected credits. Report stable/turning endpoints, matched forecast ablation with identical selected thresholds (original rolling planner probabilities), and clean and double-return behavior. After checkpoint lock, also replay each fit on the original published 12/17 groups. Label that replay retrospective and keep it outside all fresh tests. Never choose the released primary by either replay.
+
+**Pre-fit amendment.** The first registration used service matching against taking every switch. The preceding primary guard achieved a strictly positive Friday delivery interval. Before fitting any new checkpoint or opening any new bank, the retention test and joint selection tier were tightened to require that same strict win. The comparison against the parent still requires at least matching service.
 
 ## Fixed evaluation cases
 
