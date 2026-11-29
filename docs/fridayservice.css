@@ -22,7 +22,7 @@
 .service-panel:has(.service-controls[hidden]) {display:block}
 @media(max-width:680px){
   .fridayservice #service-ranks {display:block;min-width:0;width:100%}
-  #service-ranks caption {display:block;width:100%;text-align:left}
+  #service-ranks caption {display:block;width:100%;text-align:left;white-space:normal}
   #service-ranks thead {position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
   #service-ranks tbody {display:block}
   #service-ranks tbody tr {display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:.25rem .65rem;padding:.7rem .5rem;border-bottom:1px solid var(--border)}
