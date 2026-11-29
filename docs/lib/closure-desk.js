@@ -1,7 +1,7 @@
 import {installCaseDesk} from "./fleet-case-desk.js";
 import {cardMarkup,cardURL,exportCard,parseCardHash,weekMarkup} from "./closure-scorecard.js";
 
-export function installClosureDesk({page, workerURL, version}) {
+export function installClosureDesk({page, workerURL, version, onVerifiedChange}) {
   installCaseDesk();
   const get=id=>document.getElementById(id);
   const desk=get("verify-desk"), input=get("report"), status=get("report-status"), panel=get("verified");
@@ -40,6 +40,7 @@ export function installClosureDesk({page, workerURL, version}) {
             ? " The original report confirms the shared scores and examples." : " The shared scores or examples differ from the original report.";
         }
         field.max=selected.n;field.value="1";
+        onVerifiedChange?.(selected,data.score);
       }
       target.hidden=false;
     };
@@ -60,6 +61,7 @@ export function installClosureDesk({page, workerURL, version}) {
   showShared();
   window.addEventListener("hashchange",showShared);
   function reset() {
+    onVerifiedChange?.(null);
     generation++;worker?.terminate();worker=null;selected=null;examples=null;requested=null;
     panel.hidden=true;log.hidden=true;status.textContent="";sharing.textContent="";get("share-link").hidden=true;
   }

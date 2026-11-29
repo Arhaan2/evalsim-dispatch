@@ -22,7 +22,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        audit: ['audit:reopenswitch:fits', 'audit:reopenswitch:study', 'audit:reopenswitch:ledgers', 'audit:fridayreturn:fits', 'audit:fridayreturn:study', 'audit:fridayreturn:ledgers', 'audit:fleet-decisions', 'audit:depot-repairs', 'audit:longmove:study', 'audit:longmove:ledgers', 'audit:moverecall:study', 'audit:moverecall:ledgers', 'audit:switchcost:study', 'audit:switchcost:ledgers', 'audit:addguard:study', 'audit:addguard:ledgers', 'audit:preposition', 'audit:preposition:fit', 'audit:preposition:ledgers', 'audit:fridayguard:fits', 'audit:fridayguard:study', 'audit:fridayguard:ledgers']
+        audit: ['audit:fridayservice:study', 'audit:fridayservice:ledgers', 'audit:reopenswitch:fits', 'audit:reopenswitch:study', 'audit:reopenswitch:ledgers', 'audit:fridayreturn:fits', 'audit:fridayreturn:study', 'audit:fridayreturn:ledgers', 'audit:fleet-decisions', 'audit:depot-repairs', 'audit:longmove:study', 'audit:longmove:ledgers', 'audit:moverecall:study', 'audit:moverecall:ledgers', 'audit:switchcost:study', 'audit:switchcost:ledgers', 'audit:addguard:study', 'audit:addguard:ledgers', 'audit:preposition', 'audit:preposition:fit', 'audit:preposition:ledgers', 'audit:fridayguard:fits', 'audit:fridayguard:study', 'audit:fridayguard:ledgers']
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -53,3 +53,27 @@ jobs:
           node-version: '24.18.0'
       - run: node training/${{ matrix.study }}/fit.mjs --check "${{ matrix.seed }}"
       - run: node training/${{ matrix.study }}/audit-fit.mjs "${{ matrix.seed }}"
+  friday-service-fit:
+    name: Reproduce Friday service ${{ matrix.arm }} fit ${{ matrix.seed }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        seed: [73, 101, 211]
+        arm: [strict, aggregate]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24.18.0'
+      - if: matrix.arm == 'strict'
+        run: |
+          node training/fridayservice/fit.mjs --check "${{ matrix.seed }}"
+          node training/fridayservice/audit-fit.mjs "${{ matrix.seed }}"
+      - if: matrix.arm == 'aggregate'
+        run: |
+          node training/fridayservice/aggregate-fit.mjs --check "${{ matrix.seed }}"
+          node training/fridayservice/aggregate-audit.mjs "${{ matrix.seed }}"

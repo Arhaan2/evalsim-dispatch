@@ -1,6 +1,12 @@
 # EvalSim DISPATCH
 
-[Read the reopening study](https://arhaan2.github.io/evalsim-dispatch/reopenswitch.html#results) · [Try a Friday switch](https://arhaan2.github.io/evalsim-dispatch/reopenswitch.html#replays) · [Benchmark your dispatcher](https://arhaan2.github.io/evalsim-dispatch/reopenswitch.html#own-agent) · [Browse the study library](https://arhaan2.github.io/evalsim-dispatch/studies.html) · [Play the homepage challenge](https://arhaan2.github.io/evalsim-site/#take-or-wait)
+[Set a Friday service target](https://arhaan2.github.io/evalsim-dispatch/fridayservice.html#challenge) · [Benchmark your dispatcher](https://arhaan2.github.io/evalsim-dispatch/fridayservice.html#own-agent) · [Browse the study library](https://arhaan2.github.io/evalsim-dispatch/studies.html) · [Play the homepage challenge](https://arhaan2.github.io/evalsim-site/#take-or-wait)
+
+## Can a fleet beat taking every switch and keep Friday service?
+
+When a depot reopens, an earlier Friday agent proposes a route. The benchmark accepts every offer. On **32,768 fresh simulated closure weeks**, it delivered **35,203 of 65,536 Friday contracts** and earned 6,982,736 net credits. The primary aggregate-service agent vetoed 106 of 1,030 offers. It saved 48 Friday contracts and missed 28 that always switching delivered, for **20 extra Friday contracts and 143 fewer credits**. The strict-screen agents took every offer. [Registered results on fresh weeks](https://arhaan2.github.io/evalsim-dispatch/fridayservice.html#results)
+
+One independently trained aggregate agent, fit 211, earned **591 more credits** and delivered **10 more Friday contracts**. Its earnings interval cleared zero and its Friday delivery interval narrowly crossed zero. None of the six fits cleared both registered criteria. At the observed baseline service count, fit 211 ranks first among the published policies. Raising the target to 35,223 changes the highest-earning qualifying policy to the primary aggregate agent. Upload a verified JavaScript or Python report to compare your dispatcher on those same weeks. [Baseline target](https://arhaan2.github.io/evalsim-dispatch/fridayservice.html?minFriday=35203#challenge) · [Higher target](https://arhaan2.github.io/evalsim-dispatch/fridayservice.html?minFriday=35223#challenge) · [Benchmark guide](FRIDAYSERVICE.md)
 
 ## Which Friday switches pay after a depot reopens?
 

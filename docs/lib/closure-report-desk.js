@@ -54,7 +54,8 @@ export function installClosureReportWorker({suite, splits, verify, page, version
         if (Math.sign(week.ledgers[0].net-week.ledgers[1].net)!==e.sign) throw Error("The shared example does not match its result.");
         return week;
       });
-      self.postMessage({type:data.type,card,weeks});
+      const score=data.type==="verify" ? verified.summary.all.scoreboard?.agent : undefined;
+      self.postMessage({type:data.type,card,weeks,score});
     } catch (error) {
       self.postMessage({error:error.message});
     }
