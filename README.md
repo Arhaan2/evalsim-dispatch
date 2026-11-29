@@ -1,6 +1,12 @@
 # EvalSim DISPATCH
 
-[Read the Friday morning study](https://arhaan2.github.io/evalsim-dispatch/fridayreturn.html#results) · [Benchmark your dispatcher](https://arhaan2.github.io/evalsim-dispatch/fridayreturn.html#own-agent) · [Play “Can you save Friday’s delivery?”](https://arhaan2.github.io/evalsim-dispatch/preposition.html#play) · [Browse DISPATCH studies](https://arhaan2.github.io/evalsim-dispatch/studies.html) · [Try the take-or-wait challenge](https://arhaan2.github.io/evalsim-site/#take-or-wait)
+[Read the reopening study](https://arhaan2.github.io/evalsim-dispatch/reopenswitch.html#results) · [Try a Friday switch](https://arhaan2.github.io/evalsim-dispatch/reopenswitch.html#replays) · [Benchmark your dispatcher](https://arhaan2.github.io/evalsim-dispatch/reopenswitch.html#own-agent) · [Browse the study library](https://arhaan2.github.io/evalsim-dispatch/studies.html) · [Play the homepage challenge](https://arhaan2.github.io/evalsim-site/#take-or-wait)
+
+## Which Friday switches pay after a depot reopens?
+
+The fleet followed positioning fit 101 until another dispatcher proposed a different route on a reopened Friday morning. A gate trained on the returns of both routes accepted 513 of 1,043 offers on **32,768 fresh simulated weeks**. It delivered **147 more Friday contracts than fit 211** (281 saves and 134 misses) and earned **12,230 more net credits than the rolling planner**. Against fit 101 it earned **2,888 more credits** and delivered **147 more contracts**. All three independently trained gates passed the four registered tests. [Four comparisons and paired intervals](https://arhaan2.github.io/evalsim-dispatch/reopenswitch.html#results)
+
+Selecting the same number of offers at random within each schedule would have averaged about 1,451 extra credits and 120 extra contracts over fit 101. Taking every offer earned 2,402 extra credits and delivered 236 extra contracts. The primary’s 486-credit advantage over taking every offer had a paired interval spanning zero and it delivered 89 fewer contracts. Replay both routes or submit a JavaScript or Python dispatcher on the identical weeks. [Friday decisions](https://arhaan2.github.io/evalsim-dispatch/reopenswitch.html#replays) · [Learning and controls](https://arhaan2.github.io/evalsim-dispatch/reopenswitch.html#controls) · [Benchmark guide](REOPENSWITCH.md)
 
 ## Can Friday morning dispatch improve deliveries and preserve weekly earnings?
 

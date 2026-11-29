@@ -65,8 +65,11 @@ import {loadPrepositionBank} from "../docs/lib/preposition-study.js";
 import {benchmarkFridayGuard, fridayGuardReferences, verifyFridayGuardReport, FRIDAYGUARD_SUITE, FRIDAYGUARD_SPLITS, fridayGuardCases} from "../docs/lib/fridayguard-benchmark.js";
 import {loadFridayGuardBank} from "../docs/lib/fridayguard-study.js";
 import {benchmarkFridayReturn, fridayReturnReferences, verifyFridayReturnReport, FRIDAYRETURN_SUITE, FRIDAYRETURN_SPLITS, fridayReturnCases} from "../docs/lib/fridayreturn-benchmark.js";
+import {benchmarkReopenSwitch, reopenSwitchReferences, verifyReopenSwitchReport, REOPENSWITCH_SUITE, REOPENSWITCH_SPLITS, reopenSwitchCases} from "../docs/lib/reopenswitch-benchmark.js";
 import {loadFridayReturnBank} from "../docs/lib/fridayreturn-study.js";
+import {loadReopenSwitchBank} from "../docs/lib/reopenswitch-study.js";
 import {makeFridayReturnPolicy} from "../docs/lib/fridayreturn-policy.js";
+import {makeReopenSwitchPolicy} from "../docs/lib/reopenswitch-policy.js";
 import {selectionRunnerUp} from "../docs/lib/addguard-candidate.js";
 import {benchmarkSwitchCost, switchCostReferences, verifySwitchCostReport, SWITCHCOST_SUITE, SWITCHCOST_SPLITS, switchCostCases} from "../docs/lib/switchcost-benchmark.js";
 import {benchmarkMoveRecall, moveRecallReferences, verifyMoveRecallReport, MOVERECALL_SUITE, MOVERECALL_SPLITS, moveRecallCases} from "../docs/lib/moverecall-benchmark.js";
@@ -76,6 +79,7 @@ import {benchmarkShortDefault, shortDefaultReferences, verifyShortDefaultReport,
 const labs = {
   fridayguard:{id:FRIDAYGUARD_SUITE, cases:fridayGuardCases, references:fridayGuardReferences, benchmark:benchmarkFridayGuard, verify:verifyFridayGuardReport, splits:FRIDAYGUARD_SPLITS, loadBank:loadFridayGuardBank},
   fridayreturn:{id:FRIDAYRETURN_SUITE, cases:fridayReturnCases, references:fridayReturnReferences, benchmark:benchmarkFridayReturn, verify:verifyFridayReturnReport, splits:FRIDAYRETURN_SPLITS, loadBank:loadFridayReturnBank},
+  reopenswitch:{id:REOPENSWITCH_SUITE, cases:reopenSwitchCases, references:reopenSwitchReferences, benchmark:benchmarkReopenSwitch, verify:verifyReopenSwitchReport, splits:REOPENSWITCH_SPLITS, loadBank:loadReopenSwitchBank},
   preposition:{id:PREPOSITION_SUITE, cases:prepositionCases, references:prepositionReferences, benchmark:benchmarkPreposition, verify:verifyPrepositionReport, splits:PREPOSITION_SPLITS, loadBank:loadPrepositionBank},
   addguard:{id:ADDGUARD_SUITE, cases:addGuardCases, references:addGuardReferences, benchmark:benchmarkAddGuard, verify:verifyAddGuardReport, splits:ADDGUARD_SPLITS, loadBank:loadAddGuardBank},
   switchcost:{id:SWITCHCOST_SUITE, cases:switchCostCases, references:switchCostReferences, benchmark:benchmarkSwitchCost, verify:verifySwitchCostReport, splits:SWITCHCOST_SPLITS},
@@ -131,6 +135,7 @@ function pricedStudy(lab) {
 function fleetStudy(lab) {
   if (lab === labs.fridayguard) return "fridayguard";
   if (lab === labs.fridayreturn) return "fridayreturn";
+  if (lab === labs.reopenswitch) return "reopenswitch";
   if (lab === labs.preposition) return "preposition";
   if (lab === labs.addguard) return "addguard";
   if (lab === labs.switchcost) return "switchcost";
@@ -171,7 +176,7 @@ async function loadWeights(lab) {
   if (fleetName) {
     const name = fleetName;
     const metadata = await loadRelease(name);
-    if ([labs.longrepair,labs.shortdefault,labs.longmove,labs.moverecall,labs.switchcost,labs.addguard,labs.preposition,labs.fridayguard, labs.fridayreturn].includes(lab)) {
+    if ([labs.longrepair,labs.shortdefault,labs.longmove,labs.moverecall,labs.switchcost,labs.addguard,labs.preposition,labs.fridayguard, labs.fridayreturn, labs.reopenswitch].includes(lab)) {
       const [current, short, closure, override, uncertainty] = await Promise.all([
         releaseFleetModel(name, metadata.primarySeed, metadata.weightHashes[metadata.primarySeed], "fit"),
         releaseFleetModel("longrepair", 13, metadata.shortHash, "short"), releaseFleetModel("closure", 13, metadata.closureHash),
@@ -179,14 +184,15 @@ async function loadWeights(lab) {
       ]);
       const weights = {current, short, closure, override, uncertainty};
       if (lab !== labs.longrepair) weights.long = await releaseFleetModel("longrepair", 13, metadata.longHash, "fit");
-      if ([labs.moverecall, labs.switchcost, labs.addguard, labs.preposition, labs.fridayguard, labs.fridayreturn].includes(lab)) weights.previous = await releaseFleetModel("longmove", 13, metadata.previousHash, "fit");
-      if ([labs.switchcost, labs.addguard, labs.preposition, labs.fridayguard, labs.fridayreturn].includes(lab)) weights.recall = await releaseFleetModel("moverecall",13,metadata.recallHash,"fit");
-      if ([labs.addguard, labs.preposition, labs.fridayguard, labs.fridayreturn].includes(lab)) weights.parent = await releaseFleetModel("switchcost", 73, metadata.parentHash, "fit");
-      if (lab === labs.fridayguard || lab === labs.fridayreturn) {
+      if ([labs.moverecall, labs.switchcost, labs.addguard, labs.preposition, labs.fridayguard, labs.fridayreturn, labs.reopenswitch].includes(lab)) weights.previous = await releaseFleetModel("longmove", 13, metadata.previousHash, "fit");
+      if ([labs.switchcost, labs.addguard, labs.preposition, labs.fridayguard, labs.fridayreturn, labs.reopenswitch].includes(lab)) weights.recall = await releaseFleetModel("moverecall",13,metadata.recallHash,"fit");
+      if ([labs.addguard, labs.preposition, labs.fridayguard, labs.fridayreturn, labs.reopenswitch].includes(lab)) weights.parent = await releaseFleetModel("switchcost", 73, metadata.parentHash, "fit");
+      if (lab === labs.fridayguard || lab === labs.fridayreturn || lab === labs.reopenswitch) {
         weights.preposition101 = await releaseFleetModel("preposition", 101, metadata.preposition101Hash, "fit");
         weights.preposition211 = await releaseFleetModel("preposition", 211, metadata.preposition211Hash, "fit");
       }
       if (lab === labs.fridayreturn) weights.guard73 = await releaseFleetModel("fridayguard", 73, metadata.guard73Hash, "fit");
+      if (lab === labs.reopenswitch) weights.return73 = await releaseFleetModel("fridayreturn",73,metadata.return73Hash,"fit");
       return weights;
     }
     const current = await releaseFleetModel(name,metadata.primarySeed,metadata.weightHashes[metadata.primarySeed]);
@@ -256,6 +262,7 @@ const usage = `Benchmark an agent on fixed DISPATCH freight shifts (Node.js 22+)
   node tools/reserve.mjs --suite preposition --split validation --policy ./examples/fleetweek-agent.mjs --out friday.json
   node tools/reserve.mjs --suite fridayguard --split test --out my-fridays.json -- python3 examples/fleetweek_agent.py
   node tools/reserve.mjs --suite fridayreturn --split validation --policy ./examples/fleetweek-agent.mjs --out my-friday-return.json
+  node tools/reserve.mjs --suite reopenswitch --split validation --policy ./examples/fleetweek-agent.mjs --out my-reopened-week.json
   node tools/reserve.mjs --suite switchcost --split test --policy ./examples/fleetweek-agent.mjs --out switchcost.json
   node tools/reserve.mjs --suite moverecall --split test --policy ./examples/fleetweek-agent.mjs --out moverecall.json
   node tools/reserve.mjs --suite longmove --split test --policy ./examples/fleetweek-agent.mjs --out longmove.json
@@ -309,10 +316,13 @@ const usage = `Benchmark an agent on fixed DISPATCH freight shifts (Node.js 22+)
   node tools/reserve.mjs --manifest
   node tools/reserve.mjs --verify my-result.json
 
---suite NAME              reserve (default), drift, turns, closes, trust, rally, survey, booking, paid, tariff, lastslot, loadchoice, waitcost, fleetweek, overnight, override, uncertainty, loss, closure, longrepair, shortdefault, longmove, moverecall, switchcost, addguard, preposition, fridayguard or fridayreturn.
+--suite NAME              reserve (default), drift, turns, closes, trust, rally, survey, booking, paid, tariff, lastslot, loadchoice, waitcost, fleetweek, overnight, override, uncertainty, loss, closure, longrepair, shortdefault, longmove, moverecall, switchcost, addguard, preposition, fridayguard, fridayreturn or reopenswitch.
                           Overnight adds fresh weeks and a double-return archive. Policies: rl, planner, previous, greedy, noEmpty.
                           Fleetweek compares two trucks across five days; policies are rl, planner and greedy.
 --split NAME              test or validation. Turns, Closes, Trust, Rally, Survey and Booking also offer retention.
+                          Reopen Switch also offers clean and archive. Policies include rl, fit-73/101/211,
+                          previous (never switch), always, return73, fit211, planner and publicPrior
+                          (use planner probabilities with the primary reopening gate's thresholds).
                           Addguard offers validation, test, clean and archive. Use rl for the released continuation, previous for the frozen parent fit 73,
                           original for move-recall, or fit-73, fit-101 and fit-211 for the three continuations.
                           Run the separately reported exploratory 20% veto rule with --policy candidate-101.
@@ -424,7 +434,7 @@ async function saveReport(path, report) {
 }
 
 function display(report) {
-  if ([FLEET_SUITE, OVERNIGHT_SUITE, OVERRIDE_SUITE, UNCERTAINTY_SUITE, LOSS_SUITE, CLOSURE_SUITE, LONGREPAIR_SUITE, SHORTDEFAULT_SUITE, LONGMOVE_SUITE, MOVERECALL_SUITE, SWITCHCOST_SUITE, ADDGUARD_SUITE, PREPOSITION_SUITE, FRIDAYGUARD_SUITE, FRIDAYRETURN_SUITE].includes(report.suite)) {
+  if ([FLEET_SUITE, OVERNIGHT_SUITE, OVERRIDE_SUITE, UNCERTAINTY_SUITE, LOSS_SUITE, CLOSURE_SUITE, LONGREPAIR_SUITE, SHORTDEFAULT_SUITE, LONGMOVE_SUITE, MOVERECALL_SUITE, SWITCHCOST_SUITE, ADDGUARD_SUITE, PREPOSITION_SUITE, FRIDAYGUARD_SUITE, FRIDAYRETURN_SUITE, REOPENSWITCH_SUITE].includes(report.suite)) {
     console.log(report.suite + " / " + report.split + " / " + report.policy + " / " + report.cases.length + " weeks");
     const all = report.summary.all;
     console.table(Object.entries(all.policies).map(([name,p]) => ({policy: name, netCredits: p.net.toFixed(2),
@@ -432,12 +442,17 @@ function display(report) {
     for (const [name, c] of Object.entries(all.comparisons)) {
       console.log("Agent minus " + name + " in weekly credits: " + c.net.toFixed(2) + " [" + c.net95.map(n => n.toFixed(2)).join(", ") + "]; on-time difference " + c.servicePP.toFixed(3) + " pp [" + c.service95.map(n => n.toFixed(3)).join(", ") + "].");
     }
-    if (report.suite === FRIDAYGUARD_SUITE || report.suite === FRIDAYRETURN_SUITE) {
+    if ([FRIDAYGUARD_SUITE,FRIDAYRETURN_SUITE,REOPENSWITCH_SUITE].includes(report.suite)) {
       console.log("Friday signed deliveries served across the bank: " + all.friday.agentTotal);
       console.table(Object.entries(all.friday.comparisons).map(([policy, c]) => ({
         baseline:policy, saved:c.saved, missed:c.lost, netDeliveries:c.net,
         perWeek:c.perWeek.toFixed(5), paired95:c.perWeek95.map(n => n.toFixed(5)).join(" to "),
       })));
+    }
+    if (report.suite === REOPENSWITCH_SUITE) {
+      console.table([["Friday deliveries vs fit 211",all.goals.fridayFit211],["Weekly net vs planner",all.goals.profitPlanner],
+        ["Keep fit 101 deliveries",all.goals.retainDeliveries101],["Keep fit 101 earnings",all.goals.retainProfit101]]
+        .map(([test,passed])=>({test,passed})));
     }
     return;
   }
@@ -555,12 +570,13 @@ async function main() {
   const policy = values.policy ?? "rl";
   const available = lab.references(weights);
   if (lab === labs.fridayreturn) available.publicPrior = makeFridayReturnPolicy(weights.current,weights,{plannerBeliefs:true});
+  if (lab === labs.reopenswitch) available.publicPrior = makeReopenSwitchPolicy(weights.current,weights,{plannerBeliefs:true});
   if (lab === labs.addguard && policy === "candidate-101") {
     const release = await loadRelease("addguard");
     const fitted = await releaseFleetModel("addguard", 101, release.weightHashes[101], "fit");
     available[policy] = lab.references({...weights, current:selectionRunnerUp(fitted)}).rl;
   }
-  if ([labs.switchcost, labs.addguard, labs.preposition, labs.fridayguard, labs.fridayreturn].includes(lab) && /^fit-\d+$/.test(policy)) {
+  if ([labs.switchcost, labs.addguard, labs.preposition, labs.fridayguard, labs.fridayreturn, labs.reopenswitch].includes(lab) && /^fit-\d+$/.test(policy)) {
     const seed = Number(policy.slice(4));
     const name = fleetStudy(lab);
     const release = await loadRelease(name);
