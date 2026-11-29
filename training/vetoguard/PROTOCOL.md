@@ -1,0 +1,36 @@
+# Can fit 211 give back a harmful veto and keep its earnings advantage?
+
+The previous Friday service challenge found that the aggregate fit 211 earned 591 more credits than taking every reopening switch on 32,768 weeks, with 23 individual Friday contracts saved and 13 missed. Its paired Friday interval crossed zero. Freeze this prospective protocol before fitting and all three checkpoints before evaluating. Report outcomes for the designated primary fit 73 and replications 101 and 211 under every result. The parent is the former **aggregate** fit 211, SHA-256 818004ead417b2ea852c8af92607a77df51df02a8d7064a3f2f59a0890237492. The older positioning fit 211 is a separate baseline.
+
+## Decisions and hypotheses
+
+In each simulated five-day week two trucks serve three depots. Use the public frozen hierarchy up to the Friday morning reopening decision. The child may only cancel a veto its parent actually proposes and take the offered switch. If it keeps the veto, use the parent's action. Every other action, including the policy used for Friday afternoon, is inherited. Each counterfactual has the same freight and incident tape, with downstream decisions made from its resulting truck positions. Deployment inputs are restricted to Friday morning public observations and legal actions. Schedule identity, latent hubs, future boards, outcomes and seeds are unavailable to the agent.
+
+1. Earnings win over taking every offered switch requires the lower end of a paired 95% interval for **agent minus always** weekly net credits to be strictly above zero. The simulator charges for empty miles and missed contracts.
+2. Matching Friday service requires the lower end for **agent minus always** signed AM plus PM contracts delivered per week to be at least zero. No noninferiority margin.
+3. A joint win requires both tests on the primary fit. Keep all fresh weeks, including zero differences. Publish point totals, intervals, exact individual AM and PM loads saved and missed, and counts of weeks on which one Friday load replaces the other. Also compare with the frozen parent on the same weeks and report how many total-service harms were corrected and how many beneficial vetoes were reversed. Individual loads lost and whole-Friday service losses are distinct. Matched control uses the identical fitted rule and decision thresholds with the rolling planner's original hub probabilities. Report the control vs always and learned vs control, plus clean and double-return checks.
+
+Use the established paired whole-week bootstrap within each fixed demand family, with 2,000 draws, seed 9713 and two-sided percentile intervals. This measures week-to-week variability conditional on these 16 families. Selection intervals below use a different procedure on separate training markets.
+
+## Fixed weeks
+
+For family index i starting at zero use the partition base + 10,000 × i, then consecutive week seeds. Schedule strings list ten half-day latent hubs. Canonicalize all permutations of the three depot names to detect market overlap. Development and fresh schedules must be new to training and earlier fleet studies. All three fits use identical evaluation cases.
+
+| Partition | Seed base | Ordered schedules | Number |
+| --- | ---: | --- | ---: |
+| Development | 1,950,000,000 | 0012101022, 0110212021 | 2 × 128 |
+| Fresh incident weeks | 1,960,000,000 | 0012120100, 0001212012, 0112020111, 0012220210, 0120101022, 0112102120, 0012101122, 0100121021, 0110201211, 0012011210, 0001121022, 0100221021, 0112112022, 0121010120, 0012221011, 0110102201 | 16 × 4,096 |
+| Clean | 1,970,000,000 | Same 16 fresh schedules, no incident | 16 × 256 |
+| Double-return archive | 1,980,000,000 | 0011002200, no incident | 4,096 |
+
+The fresh set alternates eight persistent and eight turning Friday patterns. Development draws closure starts [2,4,6], durations [1,2,3,4,5]. Fresh closure starts are [3,5,7] and duration draws [1,2,3,4,4,4,5,5,5]. The public service desk sets a minimum contract count out of 131,072 signed Friday loads. Default to the always-switch count, rank qualifying policies by weekly credits, preserve ties, and accept verified reports from these same weeks. Selection and inference remain independent of the visitor's target.
+
+## Training and selection
+
+Use the 35 established training markets, including eleven fleet markets and twelve each of training-only persistent and turning final hubs. For fit index i in [0,1,2] use base 1,900,000,000 + 5,000,000 × i, with selection base one million higher. Start each market at its index times its own partition size, use 16,384 training and 8,192 selection weeks per market, starts [3,5,7], durations [1,2,3,4,4,5,5]. This gives 573,440 training and 286,720 selection weeks per fit. Previous evaluation examples are descriptive history only.
+
+At Friday reopenings, evaluate the frozen veto at the natural ordered truck positions plus the six canonical legal placements, deduplicating the natural placement. Weight natural veto examples four and alternative placements one. For vetoes, use the training week's realized afternoon hub and integrate over the six possible layouts and fares conditional on that hub. Learn a shared correction to the planner's three hub probabilities, using paired outcomes for credit difference divided by 34, signed service, probability the veto costs whole-Friday service, and probability it costs any individual Friday contract. Fit weighted ridge with coefficient .005 per weighted response on the twelve public forecast/rank variables and project corrected probabilities onto the simplex at inference. Integrate over 18 possible future boards. Selection uses natural positions and realized whole-week outcomes only.
+
+Search 60 settings in fixed source order. Combine learned and planner probabilities with learned shares [0.5,1]. Require predicted probability that the veto reduces total Friday service at least [0.05,0.2,0.4], expected service change from undoing it at least zero, and expected undo credit gain plus [17,34,68,136,272] credits per expected extra delivery strictly greater than hurdle [0,5]. Ordinary support requires at least 24 cancellations, 24 retained vetoes, and at least three cancellations in each of the established, persistent and turning strata in selection. Compute paired one-sided bounds as mean minus 1.645 standard errors, including unchanged weeks.
+
+First require positive selection credit lower bound and nonnegative service lower bound against always, positive realized service gain vs the parent, and nonnegative net and service totals vs always in both synthetic ending strata. Rank eligible settings by Friday lower bound, then credit lower bound, then fixed order. If none qualifies, choose among supported settings with a positive credit lower bound by the same ordering. If still empty, maximize the smaller of credit lower bound divided by 34 and service lower bound among supported settings, breaking ties by service, then credits, then grid order. If all 60 miss support, use a prespecified active rule undoing parent vetoes at or above the upper-quartile learned harm-risk cutoff on natural training vetoes. Record all selection settings, counts and tier. Lock checkpoints before fresh scoring and publish as measured, including any failed criteria.
