@@ -36,5 +36,11 @@ export function summarizeReopenSwitch(rows) {
     const weekly=summarizeFleetGroup(group,REOPENSWITCH_REFERENCES),friday=summarizeFriday(group);
     return {...weekly,weeklyTotals:weeklyGuardTotals(weekly.comparisons,group.length),friday,goals:reopenSwitchGoals(weekly.comparisons,friday)};
   }
-  return {all:section(rows),byFamily:Object.fromEntries(Array.from(Map.groupBy(rows,r=>r.family),([k,g])=>[k,section(g)]))};
+  const byFamily=Object.fromEntries(Array.from(Map.groupBy(rows,r=>r.family),([k,g])=>[k,section(g)]));
+  const summary={all:section(rows),byFamily};
+  if(Object.keys(byFamily).every(f=>banks.test.families.includes(f))){
+    const regime=row=>{const p=REOPENSWITCH_PATTERNS[row.family];return p[8]===p[9]?"stable":"turn";};
+    summary.byEnding=Object.fromEntries(Array.from(Map.groupBy(rows,regime),([k,g])=>[k,section(g)]));
+  }
+  return summary;
 }
