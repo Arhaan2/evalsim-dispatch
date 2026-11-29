@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import {packVetoGuardBank} from "../../docs/lib/vetoguard-codec.js";
 import {createClosureWeek} from "../../docs/lib/closure-world.js";
 import {closureFrame} from "../../docs/lib/closure-planner.js";
-import {fridayMask,summarizeFriday as fridayComparison} from "../../docs/lib/fridayguard-study.js";
+import {comparePaths} from "../fleetweek/compare-friday-paths.mjs";
 import {vetoGuardProposal,decideVetoGuard} from "../../docs/lib/vetoguard-policy.js";
 import {VETOGUARD_SUITE,VETOGUARD_SPLITS,VETOGUARD_REFERENCES as refs,vetoGuardCases,
   absoluteScore,vetoGuardMetadata,vetoGuardTestShard,vetoGuardGoals,weeklyGuardTotals,summarizeFriday,summarizeVetoGuard} from "../../docs/lib/vetoguard-study.js";
@@ -69,13 +69,7 @@ async function storeBank(split,cases) {
   return artifact(data,mode,"test.json",{suite:VETOGUARD_SUITE,split,shards});
 }
 
-function comparePaths(cases,agent,other) {
-  const rows=cases.map((c,i)=>({family:c.family,agent:agent[i].ledger,other:other[i].ledger,
-    masks:{agent:fridayMask(agent[i].actions),other:fridayMask(other[i].actions)}}));
-  const comparison=pairedFleetComparison(rows,"other"),friday=fridayComparison(rows,["other"]).comparisons.other;
-  const {netCredits,netDeliveries}=weeklyGuardTotals({other:comparison},rows.length).other;
-  return {comparison,friday,netCredits,netDeliveries};
-}
+
 for(const split of VETOGUARD_SPLITS) {
   const cases=[],paths=fits.map(()=>[]),priors=fits.map(()=>[]);
   for(const config of vetoGuardCases(split)) {

@@ -17,6 +17,8 @@ import { REOPENSWITCH_TRAIN_PATTERNS } from "./reopenswitch-training-markets.js"
 import { REOPENSWITCH_PATTERNS } from "./reopenswitch-markets.js";
 import { FRIDAYSERVICE_PATTERNS } from "./fridayservice-markets.js";
 import { VETOGUARD_PATTERNS } from "./vetoguard-markets.js";
+import { VETOKEEP_PATTERNS } from "./vetokeep-markets.js";
+import { VETOKEEP_TRAIN_PATTERNS, VETOKEEP_SELECTION_PATTERNS } from "./vetokeep-training-markets.js";
 export const FLEET_DEPOTS = Object.freeze(["Harbor", "Inland", "Junction"]);
 export const FLEET_WEEK_EPOCHS = 10;
 export const FLEET_MISS_PENALTY = 34;
@@ -39,7 +41,7 @@ export const FLEET_FAMILIES = Object.freeze({
   test: Object.freeze(["friday-switch", "split-week", "midweek-pivot", "double-return"]),
 });
 export const FLEET_PATTERNS = patterns;
-const allPatterns = Object.freeze({ ...patterns, ...OVERNIGHT_PATTERNS, ...OVERRIDE_PATTERNS, ...UNCERTAINTY_PATTERNS, ...LOSS_PATTERNS, ...CLOSURE_PATTERNS, ...LONGREPAIR_PATTERNS, ...SHORTDEFAULT_PATTERNS, ...LONGMOVE_PATTERNS, ...MOVERECALL_PATTERNS, ...SWITCHCOST_PATTERNS, ...ADDGUARD_PATTERNS, ...PREPOSITION_PATTERNS, ...FRIDAYGUARD_PATTERNS, ...FRIDAYRETURN_PATTERNS, ...REOPENSWITCH_TRAIN_PATTERNS, ...REOPENSWITCH_PATTERNS, ...FRIDAYSERVICE_PATTERNS, ...VETOGUARD_PATTERNS });
+const allPatterns = Object.freeze({ ...patterns, ...OVERNIGHT_PATTERNS, ...OVERRIDE_PATTERNS, ...UNCERTAINTY_PATTERNS, ...LOSS_PATTERNS, ...CLOSURE_PATTERNS, ...LONGREPAIR_PATTERNS, ...SHORTDEFAULT_PATTERNS, ...LONGMOVE_PATTERNS, ...MOVERECALL_PATTERNS, ...SWITCHCOST_PATTERNS, ...ADDGUARD_PATTERNS, ...PREPOSITION_PATTERNS, ...FRIDAYGUARD_PATTERNS, ...FRIDAYRETURN_PATTERNS, ...REOPENSWITCH_TRAIN_PATTERNS, ...REOPENSWITCH_PATTERNS, ...FRIDAYSERVICE_PATTERNS, ...VETOGUARD_PATTERNS, ...VETOKEEP_PATTERNS, ...VETOKEEP_TRAIN_PATTERNS, ...VETOKEEP_SELECTION_PATTERNS });
 
 function randomStream(seed) {
   let state = seed >>> 0;

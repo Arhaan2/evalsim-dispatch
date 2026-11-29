@@ -9,6 +9,7 @@ export const SHORT_DEFAULT_CARD_VERSION = "shortdefault-v1.0.0";
 export const LONG_MOVE_CARD_VERSION = "longmove-v1.0.0";
 export const MOVE_RECALL_CARD_VERSION = "moverecall-v1.0.0";
 export const SWITCH_COST_CARD_VERSION = "switchcost-v1.0.0";
+export const VETO_KEEP_CARD_VERSION = "vetokeep-v1.0.0";
 export const VETO_GUARD_CARD_VERSION = "vetoguard-v1.0.0";
 export const FRIDAY_SERVICE_CARD_VERSION = "fridayservice-v1.0.0";
 export const REOPEN_SWITCH_CARD_VERSION = "reopenswitch-v1.0.0";
@@ -22,6 +23,7 @@ const threeBaselines = Object.freeze([...twoBaselines,"shortGate"]);
 const editions = new Map([
   [CARD_VERSION, {page:"closure", title:"Depot closure", reference:"Closure RL", baselines:twoBaselines}],
   [LONG_REPAIR_CARD_VERSION, {page:"longrepair", title:"Longer depot repairs", reference:"Long-repair RL", baselines:twoBaselines}],
+  [VETO_KEEP_CARD_VERSION, {page:"vetokeep", title:"When to keep a veto", reference:"New veto guard", previousLabel:"Frozen fit 101 · never switch", guardLabel:"Previous veto guard fit 73", friday:true, baselines:Object.freeze(["planner","always","parent211","guard73","previous","reopen73","fit211","rl"])}],
   [VETO_GUARD_CARD_VERSION, {page:"vetoguard", title:"The Friday veto guard", reference:"Veto guard RL", previousLabel:"Frozen fit 101 · never switch", friday:true, baselines:Object.freeze(["planner","always","parent211","previous","reopen73","fit211","rl"])}],
   [FRIDAY_SERVICE_CARD_VERSION, {page:"fridayservice", title:"The Friday service challenge", reference:"Friday service RL", previousLabel:"Frozen fit 101 · never switch", friday:true, baselines:Object.freeze(["planner","always","previous","reopen73","fit211","rl"])}],
   [REOPEN_SWITCH_CARD_VERSION, {page:"reopenswitch", title:"When a depot reopens", reference:"Reopened switch RL", previousLabel:"Frozen fit 101 · never switch", friday:true, baselines:Object.freeze(["planner","fit211","previous","always","return73","rl"])}],
@@ -39,6 +41,7 @@ function baselineLabel(version,key) {
   const edition=editions.get(version);
   if(key==="rl")return edition.reference;
   if(key==="previous" && edition.previousLabel)return edition.previousLabel;
+  if(key==="guard73" && edition.guardLabel)return edition.guardLabel;
   return baselineLabels[key];
 }
 const pageURL = version => "https://arhaan2.github.io/evalsim-dispatch/"+editions.get(version).page+".html";
@@ -148,7 +151,7 @@ export function cardMarkup(card, weeks, verified) {
     }))+
     (editions.get(c.v).friday ? '<p><strong>'+c.friday.total.toLocaleString("en-US")+'</strong> of '+(2*c.n).toLocaleString("en-US")+' signed Friday loads delivered.</p>'+
       table("Friday contracts served by only one dispatcher",["Against","Agent saved","Agent missed","Net deliveries/week [95% interval]"],c.friday.counts.map(([saved,lost,low,high],i)=>
-        [baselineLabel(c.v,scorecardBaselines(c.v)[i]),saved.toLocaleString("en-US"),lost.toLocaleString("en-US"),pair((saved-lost)/c.n,[low,high],[FRIDAY_SERVICE_CARD_VERSION,VETO_GUARD_CARD_VERSION].includes(c.v)?5:3)])) : "")+
+        [baselineLabel(c.v,scorecardBaselines(c.v)[i]),saved.toLocaleString("en-US"),lost.toLocaleString("en-US"),pair((saved-lost)/c.n,[low,high],[FRIDAY_SERVICE_CARD_VERSION,VETO_GUARD_CARD_VERSION,VETO_KEEP_CARD_VERSION].includes(c.v)?5:3)])) : "")+
     '<p>'+wins.toLocaleString("en-US")+' wins, '+ties.toLocaleString("en-US")+' ties, '+losses.toLocaleString("en-US")+' losses against the planner.</p>'+
     '<p><strong>Self-benchmarked.</strong> '+proof+'</p>'+
     (examples ? '<h4>Representative week replays</h4><p>Each example is the week nearest the median earnings difference among wins or losses. Manifest order breaks ties.</p>'+examples : '<p>Every week tied the planner on earnings.</p>')+
