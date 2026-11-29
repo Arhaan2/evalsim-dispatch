@@ -1,6 +1,12 @@
 # EvalSim DISPATCH
 
-[Set a Friday service target](https://arhaan2.github.io/evalsim-dispatch/vetokeep.html#challenge) · [Benchmark your dispatcher](https://arhaan2.github.io/evalsim-dispatch/vetokeep.html#own-agent) · [Browse the study library](https://arhaan2.github.io/evalsim-dispatch/studies.html) · [Play the homepage challenge](https://arhaan2.github.io/evalsim-site/#take-or-wait)
+[Set a Friday service target](https://arhaan2.github.io/evalsim-dispatch/vetosave.html#challenge) · [Benchmark your dispatcher](https://arhaan2.github.io/evalsim-dispatch/vetosave.html#own-agent) · [Browse the study library](https://arhaan2.github.io/evalsim-dispatch/studies.html) · [Play the homepage challenge](https://arhaan2.github.io/evalsim-site/#take-or-wait)
+
+## Can the guard restore a helpful Friday veto and keep its catches?
+
+On **131,072 fresh simulated weeks**, the primary guard restored 0 of 15 helpful vetoes and retained 13 of 13 catches. It followed the incumbent on every decision. Its paired differences were **−165 net credits and −2 Friday deliveries** against aggregate fit 211 and **+835 net credits and +5 Friday deliveries** against taking every switch. All four paired 95% intervals included zero.
+
+On the earlier weeks, the primary restored 0 of the original 17 helpful vetoes and retained 14 of 14 catches. The separately registered active challenger restored 1 of the original 17 helpful vetoes and retained 12 of 14 catches on the same replay. On fresh weeks the challenger restored one of 15 helpful vetoes and retained all 13 catches. With the same thresholds, the previous forecast restored three helpful vetoes, kept all 13 catches and earned 146 more credits than the fitted challenger. The paired intervals for their earnings and delivery differences included zero. [Fresh results](https://arhaan2.github.io/evalsim-dispatch/vetosave.html#results) · [Replay the original 17 and 14](https://arhaan2.github.io/evalsim-dispatch/vetosave.html#history) · [Benchmark your dispatcher](VETOSAVE.md)
 
 ## Can the guard protect a good veto and catch a costly one?
 

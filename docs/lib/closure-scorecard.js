@@ -9,6 +9,7 @@ export const SHORT_DEFAULT_CARD_VERSION = "shortdefault-v1.0.0";
 export const LONG_MOVE_CARD_VERSION = "longmove-v1.0.0";
 export const MOVE_RECALL_CARD_VERSION = "moverecall-v1.0.0";
 export const SWITCH_COST_CARD_VERSION = "switchcost-v1.0.0";
+export const VETO_SAVE_CARD_VERSION = "vetosave-v1.0.0";
 export const VETO_KEEP_CARD_VERSION = "vetokeep-v1.0.0";
 export const VETO_GUARD_CARD_VERSION = "vetoguard-v1.0.0";
 export const FRIDAY_SERVICE_CARD_VERSION = "fridayservice-v1.0.0";
@@ -17,12 +18,13 @@ export const FRIDAY_RETURN_CARD_VERSION = "fridayreturn-v1.0.0";
 export const FRIDAY_GUARD_CARD_VERSION = "fridayguard-v1.0.0";
 export const PREPOSITION_CARD_VERSION = "preposition-v1.0.0";
 export const ADD_GUARD_CARD_VERSION = "addguard-v1.0.0";
-const baselineLabels = {parent211:"Frozen aggregate service fit 211",reopen73:"Frozen reopening fit 73",always:"Always take the reopened offer",return73:"Unrestricted Friday morning fit 73",guard73:"Previous Friday guard",fit211:"Frozen fit 211",frozen73:"Frozen fit 73",original:"Move-recall RL",planner:"Rolling planner",flatRisk:"Constant penalty",shortGate:"Short-trained default",previous:"Previous detector"};
+const baselineLabels = {keep73:"Frozen veto retention guard 73",parent211:"Frozen aggregate service fit 211",reopen73:"Frozen reopening fit 73",always:"Always take the reopened offer",return73:"Unrestricted Friday morning fit 73",guard73:"Previous Friday guard",fit211:"Frozen fit 211",frozen73:"Frozen fit 73",original:"Move-recall RL",planner:"Rolling planner",flatRisk:"Constant penalty",shortGate:"Short-trained default",previous:"Previous detector"};
 const twoBaselines = Object.freeze(["planner","flatRisk"]);
 const threeBaselines = Object.freeze([...twoBaselines,"shortGate"]);
 const editions = new Map([
   [CARD_VERSION, {page:"closure", title:"Depot closure", reference:"Closure RL", baselines:twoBaselines}],
   [LONG_REPAIR_CARD_VERSION, {page:"longrepair", title:"Longer depot repairs", reference:"Long-repair RL", baselines:twoBaselines}],
+  [VETO_SAVE_CARD_VERSION, {page:"vetosave", title:"Restoring Friday vetoes", reference:"Veto restoration guard", previousLabel:"Frozen fit 101 · never switch", guardLabel:"Earlier veto guard fit 73", friday:true, baselines:Object.freeze(["planner","always","parent211","keep73","guard73","previous","reopen73","fit211","rl"])}],
   [VETO_KEEP_CARD_VERSION, {page:"vetokeep", title:"When to keep a veto", reference:"New veto guard", previousLabel:"Frozen fit 101 · never switch", guardLabel:"Previous veto guard fit 73", friday:true, baselines:Object.freeze(["planner","always","parent211","guard73","previous","reopen73","fit211","rl"])}],
   [VETO_GUARD_CARD_VERSION, {page:"vetoguard", title:"The Friday veto guard", reference:"Veto guard RL", previousLabel:"Frozen fit 101 · never switch", friday:true, baselines:Object.freeze(["planner","always","parent211","previous","reopen73","fit211","rl"])}],
   [FRIDAY_SERVICE_CARD_VERSION, {page:"fridayservice", title:"The Friday service challenge", reference:"Friday service RL", previousLabel:"Frozen fit 101 · never switch", friday:true, baselines:Object.freeze(["planner","always","previous","reopen73","fit211","rl"])}],
@@ -151,7 +153,7 @@ export function cardMarkup(card, weeks, verified) {
     }))+
     (editions.get(c.v).friday ? '<p><strong>'+c.friday.total.toLocaleString("en-US")+'</strong> of '+(2*c.n).toLocaleString("en-US")+' signed Friday loads delivered.</p>'+
       table("Friday contracts served by only one dispatcher",["Against","Agent saved","Agent missed","Net deliveries/week [95% interval]"],c.friday.counts.map(([saved,lost,low,high],i)=>
-        [baselineLabel(c.v,scorecardBaselines(c.v)[i]),saved.toLocaleString("en-US"),lost.toLocaleString("en-US"),pair((saved-lost)/c.n,[low,high],[FRIDAY_SERVICE_CARD_VERSION,VETO_GUARD_CARD_VERSION,VETO_KEEP_CARD_VERSION].includes(c.v)?5:3)])) : "")+
+        [baselineLabel(c.v,scorecardBaselines(c.v)[i]),saved.toLocaleString("en-US"),lost.toLocaleString("en-US"),pair((saved-lost)/c.n,[low,high],[FRIDAY_SERVICE_CARD_VERSION,VETO_GUARD_CARD_VERSION,VETO_KEEP_CARD_VERSION,VETO_SAVE_CARD_VERSION].includes(c.v)?5:3)])) : "")+
     '<p>'+wins.toLocaleString("en-US")+' wins, '+ties.toLocaleString("en-US")+' ties, '+losses.toLocaleString("en-US")+' losses against the planner.</p>'+
     '<p><strong>Self-benchmarked.</strong> '+proof+'</p>'+
     (examples ? '<h4>Representative week replays</h4><p>Each example is the week nearest the median earnings difference among wins or losses. Manifest order breaks ties.</p>'+examples : '<p>Every week tied the planner on earnings.</p>')+
