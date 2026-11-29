@@ -1,6 +1,14 @@
 # EvalSim DISPATCH
 
-[Set a Friday service target](https://arhaan2.github.io/evalsim-dispatch/vetosave.html#challenge) · [Benchmark your dispatcher](https://arhaan2.github.io/evalsim-dispatch/vetosave.html#own-agent) · [Browse the study library](https://arhaan2.github.io/evalsim-dispatch/studies.html) · [Play the homepage challenge](https://arhaan2.github.io/evalsim-site/#take-or-wait)
+[Set a Friday service target](https://arhaan2.github.io/evalsim-dispatch/forecastdefault.html#challenge) · [Benchmark your dispatcher](https://arhaan2.github.io/evalsim-dispatch/forecastdefault.html#own-agent) · [Browse the study library](https://arhaan2.github.io/evalsim-dispatch/studies.html) · [Play the homepage challenge](https://arhaan2.github.io/evalsim-site/#take-or-wait)
+
+## When should the guard override the previous forecast?
+
+On **131,072 fresh simulated weeks**, the primary guard stayed with the previous forecast on all **272 eligible vetoes** and kept **all 21 catches**. That forecast beat taking every switch by **2,583 net credits and 31 Friday deliveries**. Both paired 95% intervals cleared zero. Aggregate fit 211 earned **1,171 more credits** and delivered **10 more Friday contracts** than the guard. Fit 211’s earnings advantage cleared zero. Its delivery advantage remained uncertain.
+
+Replaying both choices showed that 85 of the 272 overrides would have improved both credits and Friday deliveries on that week. The guard took none.
+
+The primary retained the original 13 catches and all three helpful restorations on the previous bank. On fresh weeks the seed-101 diagnostic made one override, earned 25 extra credits and delivered one additional Friday contract relative to the previous forecast while keeping all 21 catches. Both intervals reached zero. The seed-211 diagnostic made five overrides and lost four catches. [Paired results](https://arhaan2.github.io/evalsim-dispatch/forecastdefault.html#results) · [Inspect the decisions](https://arhaan2.github.io/evalsim-dispatch/forecastdefault.html#controls) · [Benchmark your dispatcher](FORECASTDEFAULT.md)
 
 ## Can the guard restore a helpful Friday veto and keep its catches?
 
