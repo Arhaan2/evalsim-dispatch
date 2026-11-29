@@ -41,8 +41,8 @@ export function dispatcherTable(all, labels) {
       return [name,digits(p.net),percentage(p.onTime),digits(p.emptyMiles)];
     }));
 }
-export async function writeSampleReport(data, suite, validation, policy, verify) {
-  const bank=JSON.parse(await readFile(new URL("validation.json",data),"utf8"));
+export async function writeSampleReport(data, suite, validation, policy, verify, decodedBank) {
+  const bank=decodedBank ?? JSON.parse(await readFile(new URL("validation.json",data),"utf8"));
   const sample = {suite,version:1,split:"validation",policy,
     cases:bank.cases.map(({family,seed,closure,rl})=>({family,seed,closure,...rl})),
     summary:validation.durationGroups ? {...validation.summary,durationGroups:validation.durationGroups,byDuration:validation.byDuration} : validation.summary};

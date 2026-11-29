@@ -341,6 +341,8 @@ const usage = `Benchmark an agent on fixed DISPATCH freight shifts (Node.js 22+)
                           Friday Service offers always (take every reopened offer), previous (keep fit 101),
                           reopen73, planner, fit211, fit-73/101/211, publicPrior (no residual) and structureOnly (veto every switch allowed by the screen).
                           Its separate aggregate arm offers challenger-73, challenger-101, challenger-211 and challenger-prior (primary, no new residuals).
+                          Veto Guard offers validation, test, clean and archive. Use rl or fit-73/101/211 for the trained guards,
+                          parent211 for the earlier aggregate fit, always to accept every switch, or publicPrior for the matched planner-forecast control.
                           Addguard offers validation, test, clean and archive. Use rl for the released continuation, previous for the frozen parent fit 73,
                           original for move-recall, or fit-73, fit-101 and fit-211 for the three continuations.
                           Run the separately reported exploratory 20% veto rule with --policy candidate-101.
