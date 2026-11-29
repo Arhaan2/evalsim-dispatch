@@ -1,6 +1,12 @@
 # EvalSim DISPATCH
 
-[Set a Friday service target](https://arhaan2.github.io/evalsim-dispatch/fridayservice.html#challenge) · [Benchmark your dispatcher](https://arhaan2.github.io/evalsim-dispatch/fridayservice.html#own-agent) · [Browse the study library](https://arhaan2.github.io/evalsim-dispatch/studies.html) · [Play the homepage challenge](https://arhaan2.github.io/evalsim-site/#take-or-wait)
+[Set a Friday service target](https://arhaan2.github.io/evalsim-dispatch/vetoguard.html#challenge) · [Benchmark your dispatcher](https://arhaan2.github.io/evalsim-dispatch/vetoguard.html#own-agent) · [Browse the study library](https://arhaan2.github.io/evalsim-dispatch/studies.html) · [Play the homepage challenge](https://arhaan2.github.io/evalsim-site/#take-or-wait)
+
+## Which Friday vetoes should fit 211 give back?
+
+On **65,536 fresh simulated weeks**, the new primary guard earned **1,100 more net credits** than taking every switch and delivered **18 more Friday contracts**. All three independently trained guards cleared the registered earnings and service tests. The frozen parent, aggregate fit 211, earned **1,617 more credits** and delivered **27 more contracts** than taking every switch on those same weeks. [Paired results and intervals](https://arhaan2.github.io/evalsim-dispatch/vetoguard.html#results)
+
+Of 78 parent vetoes, the primary guard reversed 19. It corrected 3 of 17 vetoes that cost Friday service, but also reversed 12 that had saved a delivery. Keeping the parent earned 517 more credits and delivered nine more Friday contracts than using the guard. Set a minimum delivery count, compare all nine published policies, or enter your own JavaScript or Python dispatcher. [Friday service challenge](https://arhaan2.github.io/evalsim-dispatch/vetoguard.html#challenge) · [Benchmark guide](VETOGUARD.md)
 
 ## Can a fleet beat taking every switch and keep Friday service?
 

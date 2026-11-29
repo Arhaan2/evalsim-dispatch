@@ -35,3 +35,9 @@
   #service-ranks tbody td:nth-child(2)::before {content:"Friday contracts"}
   #service-ranks tbody td:nth-child(3)::before {content:"Total net credits"}
 }
+
+.service-editions {display:flex;align-items:center;flex-wrap:wrap;gap:0 .9rem;margin:.5rem 0 .8rem}
+.service-editions span {font-weight:600}
+.service-editions a {display:inline-flex;align-items:center;min-height:44px;text-underline-offset:.18em}
+.service-editions a[aria-current="page"] {font-weight:650;text-decoration:none}
+@media(max-width:480px){.service-editions {gap:0 .85rem}.service-editions span {flex-basis:100%}}
