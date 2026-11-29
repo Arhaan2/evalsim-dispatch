@@ -1,0 +1,25 @@
+# Prospective second experiment with an aggregate Friday delivery target
+
+## Why run a second experiment?
+
+The registered first arm learned a credit adjustment but selected its take-every-offer fallback in all three fits. None of its 32 settings made a veto on the separate selection bank. For primary fit 73, the dispatchers disagreed 4,457 times on 143,360 selection weeks. Only 35 disagreements passed any structural screen and none also cleared the credit hurdle. Replications had 29 and 37 structurally admissible disagreements, respectively. This was known from training and selection alone. [Original registration](https://github.com/Arhaan2/evalsim-dispatch/blob/d014cbc670682925300ad28ba50f98b5be6cddd2/training/fridayservice/PROTOCOL.md) · [Locked strict fits](https://github.com/Arhaan2/evalsim-dispatch/tree/f82b9837013c51889886c7096c595b8d09696369/docs/data/fridayservice)
+
+The public question concerns total Friday deliveries across weeks. A veto can lose an individual delivery if other vetoes recover it. This second arm learns both the credit and service differences before deciding. The original arm and its two registered outcomes remain in the study. The scorer has not opened the fresh, development or control banks. Freeze this second method, its three checkpoints and its predesignated primary before scoring any benchmark bank. Show both experiments, every fit and the reason for the additional experiment.
+
+## Separate learning and selection
+
+Use the same 35 training families, closure process and numbers of weeks per family as the original method. For zero-based fit index i use 1,820,000,000 + 5,000,000 × i as the learning base and start selection 1,000,000 later. The two arms’ training and selection weeks do not overlap. Seed 73 is the primary aggregate challenger, with independent replications 101 and 211. The input to the decision is the same public Friday morning disagreement. Training replays both legal moves and their normal Friday afternoon continuation to obtain each signed difference, veto minus take.
+
+Fit two independent 32-tree, depth-two regressions using the original 29 public features and the original deterministic tree fitter (learning rate 0.1, 16 bins, minimum leaf size 48, L2 12). The first learns the residual in the realized paired credit return over the frozen reopening agent’s expected credit difference. The second learns the analogous residual in paired Friday deliveries. Mix the learned residual into each corresponding prior using a shared fraction of 0.5 or 1.
+
+Score a possible veto as predicted credits + delivery weight × predicted Friday service difference. The utility must strictly exceed the threshold. Prespecify delivery weights [0,10,34,68,136,272], credit thresholds [0,2,5,10], and minimum predicted service differences [no floor,−0.25,0] inclusive. Cross these with both residual shares for 144 rules. The action can sacrifice immediately visible service or credits.
+
+## Fix the choice before seeing evaluation weeks
+
+An active setting needs at least 120 vetos on its 143,360 selection weeks, including at least 15 in each of the established, synthetic persistent-ending and synthetic turning-ending training groups. Use paired selection lower bounds of the mean minus 1.645 standard errors on whole weeks, keeping zeros. First seek supported settings with a positive credit lower bound, a nonnegative service lower bound, and nonnegative total credit and service separately in each synthetic ending group. Rank by highest credit lower bound, then service lower bound and then source grid order.
+
+If none qualifies, try supported settings retaining service by the same overall lower bound and nonnegative service total in both synthetic groups. Among those, rank by credit lower bound, then service lower bound and grid order. If this also fails, choose among supported settings by the larger minimum of credit lower bound / 34 and service lower bound; break ties by service bound, credit bound and grid order. If there is no supported setting, use a fixed veto-every-offer comparator. Report the selection tier, all settings and the outcome whether the challenger wins or loses. The fallback tiers make it possible to test an active choice even when the initial evidence is inconclusive.
+
+## Fresh test and public challenge
+
+Use the exact same unopened eight schedules, 32,768 fresh closure weeks, fixed paired bootstrap and two outcome criteria as the strict arm. Report whether the predesignated aggregate primary earns more weekly net credits (lower limit above zero) and keeps Friday signed deliveries (lower limit at least zero), both relative to taking every differing reopened offer. Independently report replications, all saved/missed Friday contracts, the stable and turning subgroups, and the zero-residual matched control with identical settings. The registered decision is based on all weeks. The visitor’s adjustable target ranks observed absolute outcomes on this fixed bank and has no role in training, evaluation criteria or selecting a release winner.
