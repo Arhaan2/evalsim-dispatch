@@ -3,7 +3,7 @@ import {readFile} from 'node:fs/promises';
 import {rankPolicies, minimumContracts} from '../../docs/lib/fridayservice-target.js';
 import {hash} from '../fleetweek/score-helpers.mjs';
 
-export async function checkTargetBoard({data, loadBank, references, contracts}) {
+export async function checkTargetBoard({data, loadBank, references, contracts, arms={fits:"fit"}}) {
   const release = JSON.parse(await readFile(new URL('results.json', data)));
   const fresh = release.splits.test;
   const bank = await loadBank('test', async (file, digest) => {
@@ -34,11 +34,13 @@ export async function checkTargetBoard({data, loadBank, references, contracts}) 
   assert.deepEqual(board.agent, board.rl);
   assert.deepEqual(board.rl, fresh.fits[0].absolute);
   const entries = references.filter(key => key !== 'rl').map(id => ({id, ...board[id]}));
-  for (const fit of fresh.fits) {
-    const base = board.always;
-    assert.equal(fit.absolute.netCredits - base.netCredits, fit.weeklyTotals.always.netCredits);
-    assert.equal(fit.absolute.fridayTotal - base.fridayTotal, fit.friday.comparisons.always.net);
-    entries.push({id:'fit-' + fit.seed, ...fit.absolute});
+  for (const [series, prefix] of Object.entries(arms)) {
+    for (const fit of fresh[series]) {
+      const base = board.always;
+      assert.equal(fit.absolute.netCredits - base.netCredits, fit.weeklyTotals.always.netCredits);
+      assert.equal(fit.absolute.fridayTotal - base.fridayTotal, fit.friday.comparisons.always.net);
+      entries.push({id:prefix + '-' + fit.seed, ...fit.absolute});
+    }
   }
   // Check every selectable count, including gaps, ties and the first unreachable target.
   for (let target = 0; target <= total; target++) {
