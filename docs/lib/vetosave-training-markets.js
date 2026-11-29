@@ -1,0 +1,38 @@
+// These 32 families never enter gradient fitting. The two banks are kept
+// separate: confirmation cannot change a nominated rule's thresholds.
+export const VETOSAVE_SCREEN_PATTERNS = Object.freeze({
+  "save-screen-01":"0110210000",
+  "save-screen-02":"0102202121",
+  "save-screen-03":"0110000222",
+  "save-screen-04":"0000011002",
+  "save-screen-05":"0012200000",
+  "save-screen-06":"0000012220",
+  "save-screen-07":"0001200000",
+  "save-screen-08":"0000001210",
+  "save-screen-09":"0010022022",
+  "save-screen-10":"0110211010",
+  "save-screen-11":"0000011200",
+  "save-screen-12":"0011122012",
+  "save-screen-13":"0122222200",
+  "save-screen-14":"0000111220",
+  "save-screen-15":"0111010222",
+  "save-screen-16":"0120110002",
+});
+export const VETOSAVE_CONFIRM_PATTERNS = Object.freeze({
+  "save-confirm-01":"0122022022",
+  "save-confirm-02":"0101021201",
+  "save-confirm-03":"0111112200",
+  "save-confirm-04":"0001121021",
+  "save-confirm-05":"0111122222",
+  "save-confirm-06":"0012200010",
+  "save-confirm-07":"0121122222",
+  "save-confirm-08":"0001022201",
+  "save-confirm-09":"0101201000",
+  "save-confirm-10":"0121001101",
+  "save-confirm-11":"0122000011",
+  "save-confirm-12":"0001001002",
+  "save-confirm-13":"0012100000",
+  "save-confirm-14":"0122000001",
+  "save-confirm-15":"0000100222",
+  "save-confirm-16":"0000011212",
+});

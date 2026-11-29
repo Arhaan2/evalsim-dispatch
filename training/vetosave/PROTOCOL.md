@@ -36,4 +36,4 @@ Within each split, ordered family i starts at base + 10,000 × i (zero-based). E
 
 Development schedules in order are 0110020000 and 0001002001. Fresh schedules are 0112012022, 0100200112, 0102200011, 0100010020, 0100022222, 0101210020, 0122022111, 0000120202, 0121011011, 0112111020, 0011001211, 0122212121, 0111021211, 0011100120, 0102101011 and 0112012121. Eight persist on the last dispatch and eight turn. The fresh bank therefore contains 262,144 signed Friday contracts across 131,072 weeks. Report ending groups descriptively, and verify the clean and archive policies reproduce the incumbent when no Friday reversal is possible.
 
-The accompanying training registration specifies all training weeks, labels, model and selection rules. None of these evaluation banks or historical decisions may be used to set a threshold or choose a checkpoint.
+The [training registration](TRAINING.md) specifies all training weeks, labels, model and selection rules. None of these evaluation banks or historical decisions may be used to set a threshold or choose a checkpoint.
