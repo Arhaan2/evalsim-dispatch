@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {VETO_SAVE_CARD_VERSION,VETO_KEEP_CARD_VERSION,VETO_GUARD_CARD_VERSION,FRIDAY_SERVICE_CARD_VERSION,REOPEN_SWITCH_CARD_VERSION,FRIDAY_RETURN_CARD_VERSION,FRIDAY_GUARD_CARD_VERSION,PREPOSITION_CARD_VERSION,SWITCH_COST_CARD_VERSION,ADD_GUARD_CARD_VERSION,MOVE_RECALL_CARD_VERSION,LONG_MOVE_CARD_VERSION,SHORT_DEFAULT_CARD_VERSION,scorecardBaselines,LONG_REPAIR_CARD_VERSION,makeCard,cardURL,parseCardHash,exportCard,cardMarkup,representativeWeeks} from "../docs/lib/closure-scorecard.js";
+import {FORECAST_DEFAULT_CARD_VERSION,VETO_SAVE_CARD_VERSION,VETO_KEEP_CARD_VERSION,VETO_GUARD_CARD_VERSION,FRIDAY_SERVICE_CARD_VERSION,REOPEN_SWITCH_CARD_VERSION,FRIDAY_RETURN_CARD_VERSION,FRIDAY_GUARD_CARD_VERSION,PREPOSITION_CARD_VERSION,SWITCH_COST_CARD_VERSION,ADD_GUARD_CARD_VERSION,MOVE_RECALL_CARD_VERSION,LONG_MOVE_CARD_VERSION,SHORT_DEFAULT_CARD_VERSION,scorecardBaselines,LONG_REPAIR_CARD_VERSION,makeCard,cardURL,parseCardHash,exportCard,cardMarkup,representativeWeeks} from "../docs/lib/closure-scorecard.js";
 import {createClosureWeek} from "../docs/lib/closure-world.js";
 import {replayWeek} from "../docs/lib/closure-view.js";
 
@@ -264,4 +264,16 @@ test("veto restoration scorecards distinguish both earlier guards from the paren
   assert.deepEqual(parseCardHash(url.hash),card);
   const week=replayWeek(row,card.examples[0].actions,keys),html=exportCard(card,[week]);
   for(const word of ["Veto restoration guard","Frozen veto retention guard 73","Earlier veto guard fit 73","Frozen aggregate service fit 211","Always take the reopened offer","Friday AM","Friday PM"])assert(html.includes(word));
+});
+
+test("forecast scorecards compare learned overrides to both the default and always overriding",()=>{
+  const report=makeReport(),keys=scorecardBaselines(FORECAST_DEFAULT_CARD_VERSION);
+  for(const key of keys)report.summary.all.comparisons[key]=pair;
+  report.summary.all.friday={agentTotal:1,comparisons:Object.fromEntries(keys.map(k=>[k,{saved:1,lost:0,perWeek95:[1,1]}]))};
+  const row={...reference,previous:wait,fit211:wait,always:greedy,reopen73:wait,parent211:greedy,guard73:wait,keep73:greedy,forecast:wait,alwaysChallenge:greedy};
+  const card=makeCard(report,{cases:[row]},digest,digest,FORECAST_DEFAULT_CARD_VERSION),url=new URL(cardURL(card));
+  assert.equal(url.pathname,"/evalsim-dispatch/forecastdefault.html");
+  assert.deepEqual(parseCardHash(url.hash),card);
+  const week=replayWeek(row,card.examples[0].actions,keys),html=exportCard(card,[week]);
+  for(const word of ["Forecast override agent","Frozen previous forecast","Always override the forecast","Frozen veto retention guard 73","Earlier veto guard fit 73","Frozen aggregate service fit 211","Always take the reopened offer","Friday AM","Friday PM"])assert(html.includes(word));
 });
