@@ -1,0 +1,28 @@
+// Training-only schedules. Generation alternated unchanged / turning final
+// hubs with earlier persistence .35, .60, .80 cycling by schedule index.
+export const REOPENSWITCH_TRAIN_PATTERNS = Object.freeze({
+  "reopen-train-01":"0102200100",
+  "reopen-train-02":"0010111112",
+  "reopen-train-03":"0012222200",
+  "reopen-train-04":"0122202101",
+  "reopen-train-05":"0001121100",
+  "reopen-train-06":"0000000112",
+  "reopen-train-07":"0012220122",
+  "reopen-train-08":"0110021112",
+  "reopen-train-09":"0011111122",
+  "reopen-train-10":"0110222202",
+  "reopen-train-11":"0012200022",
+  "reopen-train-12":"0001120002",
+  "reopen-train-13":"0122100022",
+  "reopen-train-14":"0000010210",
+  "reopen-train-15":"0111121111",
+  "reopen-train-16":"0112010001",
+  "reopen-train-17":"0000122222",
+  "reopen-train-18":"0011100012",
+  "reopen-train-19":"0001022211",
+  "reopen-train-20":"0112111121",
+  "reopen-train-21":"0000001122",
+  "reopen-train-22":"0111210221",
+  "reopen-train-23":"0122222211",
+  "reopen-train-24":"0111111002",
+});
