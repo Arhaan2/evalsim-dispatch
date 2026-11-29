@@ -9,17 +9,19 @@ export const SHORT_DEFAULT_CARD_VERSION = "shortdefault-v1.0.0";
 export const LONG_MOVE_CARD_VERSION = "longmove-v1.0.0";
 export const MOVE_RECALL_CARD_VERSION = "moverecall-v1.0.0";
 export const SWITCH_COST_CARD_VERSION = "switchcost-v1.0.0";
+export const FRIDAY_SERVICE_CARD_VERSION = "fridayservice-v1.0.0";
 export const REOPEN_SWITCH_CARD_VERSION = "reopenswitch-v1.0.0";
 export const FRIDAY_RETURN_CARD_VERSION = "fridayreturn-v1.0.0";
 export const FRIDAY_GUARD_CARD_VERSION = "fridayguard-v1.0.0";
 export const PREPOSITION_CARD_VERSION = "preposition-v1.0.0";
 export const ADD_GUARD_CARD_VERSION = "addguard-v1.0.0";
-const baselineLabels = {always:"Always take the reopened offer",return73:"Unrestricted Friday morning fit 73",guard73:"Previous Friday guard",fit211:"Frozen fit 211",frozen73:"Frozen fit 73",original:"Move-recall RL",planner:"Rolling planner",flatRisk:"Constant penalty",shortGate:"Short-trained default",previous:"Previous detector"};
+const baselineLabels = {reopen73:"Frozen reopening fit 73",always:"Always take the reopened offer",return73:"Unrestricted Friday morning fit 73",guard73:"Previous Friday guard",fit211:"Frozen fit 211",frozen73:"Frozen fit 73",original:"Move-recall RL",planner:"Rolling planner",flatRisk:"Constant penalty",shortGate:"Short-trained default",previous:"Previous detector"};
 const twoBaselines = Object.freeze(["planner","flatRisk"]);
 const threeBaselines = Object.freeze([...twoBaselines,"shortGate"]);
 const editions = new Map([
   [CARD_VERSION, {page:"closure", title:"Depot closure", reference:"Closure RL", baselines:twoBaselines}],
   [LONG_REPAIR_CARD_VERSION, {page:"longrepair", title:"Longer depot repairs", reference:"Long-repair RL", baselines:twoBaselines}],
+  [FRIDAY_SERVICE_CARD_VERSION, {page:"fridayservice", title:"The Friday service challenge", reference:"Friday service RL", previousLabel:"Frozen fit 101 · never switch", friday:true, baselines:Object.freeze(["planner","always","previous","reopen73","fit211","rl"])}],
   [REOPEN_SWITCH_CARD_VERSION, {page:"reopenswitch", title:"When a depot reopens", reference:"Reopened switch RL", previousLabel:"Frozen fit 101 · never switch", friday:true, baselines:Object.freeze(["planner","fit211","previous","always","return73","rl"])}],
   [FRIDAY_RETURN_CARD_VERSION, {page:"fridayreturn", title:"The Friday morning dispatch", reference:"Friday morning RL", previousLabel:"Frozen fit 101", friday:true, baselines:Object.freeze(["planner","fit211","previous","frozen73","guard73","rl"])}],
   [FRIDAY_GUARD_CARD_VERSION, {friday:true, page:"fridayguard", title:"Protecting Friday deliveries", reference:"Friday protection RL", previousLabel:"Frozen fit 101", baselines:Object.freeze(["planner","fit211","frozen73","previous"])}],
@@ -39,9 +41,9 @@ function baselineLabel(version,key) {
 }
 const pageURL = version => "https://arhaan2.github.io/evalsim-dispatch/"+editions.get(version).page+".html";
 const metric = (n,places=3) => n.toLocaleString("en-US",{minimumFractionDigits:places,maximumFractionDigits:places});
-const delta = n => (n>0 ? "+" : "")+metric(n);
+const delta = (n,places=3) => (n>0 ? "+" : "")+metric(n,places);
 const text = value => String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
-const pair = (value,bounds) => delta(value)+" ["+bounds.map(delta).join(", ")+"]";
+const pair = (value,bounds,places=3) => delta(value,places)+" ["+bounds.map(n=>delta(n,places)).join(", ")+"]";
 const digest = value=>typeof value==="string" && /^[a-f0-9]{64}$/.test(value);
 
 
@@ -144,7 +146,7 @@ export function cardMarkup(card, weeks, verified) {
     }))+
     (editions.get(c.v).friday ? '<p><strong>'+c.friday.total.toLocaleString("en-US")+'</strong> of '+(2*c.n).toLocaleString("en-US")+' signed Friday loads delivered.</p>'+
       table("Friday contracts served by only one dispatcher",["Against","Agent saved","Agent missed","Net deliveries/week [95% interval]"],c.friday.counts.map(([saved,lost,low,high],i)=>
-        [baselineLabel(c.v,scorecardBaselines(c.v)[i]),saved.toLocaleString("en-US"),lost.toLocaleString("en-US"),pair((saved-lost)/c.n,[low,high])])) : "")+
+        [baselineLabel(c.v,scorecardBaselines(c.v)[i]),saved.toLocaleString("en-US"),lost.toLocaleString("en-US"),pair((saved-lost)/c.n,[low,high],c.v===FRIDAY_SERVICE_CARD_VERSION?5:3)])) : "")+
     '<p>'+wins.toLocaleString("en-US")+' wins, '+ties.toLocaleString("en-US")+' ties, '+losses.toLocaleString("en-US")+' losses against the planner.</p>'+
     '<p><strong>Self-benchmarked.</strong> '+proof+'</p>'+
     (examples ? '<h4>Representative week replays</h4><p>Each example is the week nearest the median earnings difference among wins or losses. Manifest order breaks ties.</p>'+examples : '<p>Every week tied the planner on earnings.</p>')+
