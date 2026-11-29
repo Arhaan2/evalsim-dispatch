@@ -12,6 +12,8 @@ const mode=process.argv[2];
 assert(["--write","--check"].includes(mode));
 const dir=new URL("../vetokeep/",data);
 const previous=JSON.parse(await readFile(new URL("results.json",dir)));
+assert.equal(previous.banks.test,"9c01d2c165e06ad423c6d4d485788974102b4208ef3673ac045adf6294615257");
+assert.equal(previous.weightHashes[73],"596e2556903cbeac36d198d2d5adda7d844bf16582554e2e5a25a8dfb4df76df");
 const {cases}=await loadVetoKeepBank("test",async(file,digest)=>{
   const b=await readFile(new URL(file,dir));
   assert.equal(hash(b),digest,file);
@@ -19,14 +21,17 @@ const {cases}=await loadVetoKeepBank("test",async(file,digest)=>{
 },previous.banks.test);
 const {weights,fits}=await checkpoints();
 const eligible=cases.filter(c=>c.rl.actions[8]!==c.parent211.actions[8]);
-const friday=path=>path.actions.slice(8).reduce((n,id)=>n+Number(id.split("|").includes("C")),0);
+const served=id=>Number(id.split("|").includes("C"));
 const decisions=eligible.map(c=>{
   assert.deepEqual(c.rl,c.always);
   assert.deepEqual(c.parent211.actions.slice(0,8),c.rl.actions.slice(0,8));
-  const net=c.parent211.ledger.net-c.rl.ledger.net,service=friday(c.parent211)-friday(c.rl);
+  const am=served(c.parent211.actions[8])-served(c.rl.actions[8]);
+  const pm=served(c.parent211.actions[9])-served(c.rl.actions[9]);
+  const net=c.parent211.ledger.net-c.rl.ledger.net,service=am+pm;
   assert.equal(service,c.parent211.ledger.served-c.rl.ledger.served);
   return {family:c.family,seed:c.seed,netIfRestored:net,fridayIfRestored:service,
-    kind:service>0?"helpful":service<0?"catch":"neutral",parent:c.parent211.actions[8],keep73:c.rl.actions[8]};
+    kind:service>0?"helpful":service<0?"catch":"neutral",am,pm,parent:c.parent211.actions[8],keep73:c.rl.actions[8],
+    parentAfternoon:c.parent211.actions[9],keep73Afternoon:c.rl.actions[9]};
 });
 const count=kind=>decisions.filter(c=>c.kind===kind).length;
 const helpful=count("helpful"),catches=count("catch"),neutral=count("neutral");
