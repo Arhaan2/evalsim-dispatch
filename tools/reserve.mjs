@@ -73,9 +73,11 @@ import {loadFridayServiceBank} from "../docs/lib/fridayservice-study.js";
 import {VETOGUARD_SUITE,VETOGUARD_SPLITS,vetoGuardCases,loadVetoGuardBank,benchmarkVetoGuard,verifyVetoGuardReport,vetoGuardReferences} from "../docs/lib/vetoguard-benchmark.js";
 import {VETOKEEP_SUITE,VETOKEEP_SPLITS,vetoKeepCases,loadVetoKeepBank,benchmarkVetoKeep,verifyVetoKeepReport,vetoKeepReferences} from "../docs/lib/vetokeep-benchmark.js";
 import {VETOSAVE_SUITE,VETOSAVE_SPLITS,vetoSaveCases,loadVetoSaveBank,benchmarkVetoSave,verifyVetoSaveReport,vetoSaveReferences} from "../docs/lib/vetosave-benchmark.js";
+import {FORECASTDEFAULT_SUITE,FORECASTDEFAULT_SPLITS,forecastDefaultCases,loadForecastDefaultBank,benchmarkForecastDefault,verifyForecastDefaultReport,forecastDefaultReferences} from "../docs/lib/forecastdefault-benchmark.js";
 import {makeVetoGuardPolicy} from "../docs/lib/vetoguard-policy.js";
 import {makeVetoKeepPolicy} from "../docs/lib/vetokeep-policy.js";
 import {makeVetoSavePolicy} from "../docs/lib/vetosave-policy.js";
+import {makeForecastDefaultPolicy} from "../docs/lib/forecastdefault-policy.js";
 import {makeFridayReturnPolicy} from "../docs/lib/fridayreturn-policy.js";
 import {makeReopenSwitchPolicy} from "../docs/lib/reopenswitch-policy.js";
 import {makeFridayServicePolicy} from "../docs/lib/fridayservice-policy.js";
@@ -94,6 +96,7 @@ const labs = {
   vetoguard:{id:VETOGUARD_SUITE,cases:vetoGuardCases,references:vetoGuardReferences,benchmark:benchmarkVetoGuard,verify:verifyVetoGuardReport,splits:VETOGUARD_SPLITS,loadBank:loadVetoGuardBank},
   vetokeep:{id:VETOKEEP_SUITE,cases:vetoKeepCases,references:vetoKeepReferences,benchmark:benchmarkVetoKeep,verify:verifyVetoKeepReport,splits:VETOKEEP_SPLITS,loadBank:loadVetoKeepBank},
   vetosave:{id:VETOSAVE_SUITE,cases:vetoSaveCases,references:vetoSaveReferences,benchmark:benchmarkVetoSave,verify:verifyVetoSaveReport,splits:VETOSAVE_SPLITS,loadBank:loadVetoSaveBank},
+  forecastdefault:{id:FORECASTDEFAULT_SUITE,cases:forecastDefaultCases,references:forecastDefaultReferences,benchmark:benchmarkForecastDefault,verify:verifyForecastDefaultReport,splits:FORECASTDEFAULT_SPLITS,loadBank:loadForecastDefaultBank},
   preposition:{id:PREPOSITION_SUITE, cases:prepositionCases, references:prepositionReferences, benchmark:benchmarkPreposition, verify:verifyPrepositionReport, splits:PREPOSITION_SPLITS, loadBank:loadPrepositionBank},
   addguard:{id:ADDGUARD_SUITE, cases:addGuardCases, references:addGuardReferences, benchmark:benchmarkAddGuard, verify:verifyAddGuardReport, splits:ADDGUARD_SPLITS, loadBank:loadAddGuardBank},
   switchcost:{id:SWITCHCOST_SUITE, cases:switchCostCases, references:switchCostReferences, benchmark:benchmarkSwitchCost, verify:verifySwitchCostReport, splits:SWITCHCOST_SPLITS},
@@ -154,6 +157,7 @@ function fleetStudy(lab) {
   if (lab === labs.vetoguard) return "vetoguard";
   if (lab === labs.vetokeep) return "vetokeep";
   if (lab === labs.vetosave) return "vetosave";
+  if (lab === labs.forecastdefault) return "forecastdefault";
   if (lab === labs.preposition) return "preposition";
   if (lab === labs.addguard) return "addguard";
   if (lab === labs.switchcost) return "switchcost";
@@ -194,7 +198,7 @@ async function loadWeights(lab) {
   if (fleetName) {
     const name = fleetName;
     const metadata = await loadRelease(name);
-    if ([labs.longrepair,labs.shortdefault,labs.longmove,labs.moverecall,labs.switchcost,labs.addguard,labs.preposition,labs.fridayguard, labs.fridayreturn, labs.reopenswitch, labs.fridayservice, labs.vetoguard, labs.vetokeep, labs.vetosave].includes(lab)) {
+    if ([labs.longrepair,labs.shortdefault,labs.longmove,labs.moverecall,labs.switchcost,labs.addguard,labs.preposition,labs.fridayguard, labs.fridayreturn, labs.reopenswitch, labs.fridayservice, labs.vetoguard, labs.vetokeep, labs.vetosave, labs.forecastdefault].includes(lab)) {
       const [current, short, closure, override, uncertainty] = await Promise.all([
         releaseFleetModel(name, metadata.primarySeed, metadata.weightHashes[metadata.primarySeed], "fit"),
         releaseFleetModel("longrepair", 13, metadata.shortHash, "short"), releaseFleetModel("closure", 13, metadata.closureHash),
@@ -202,19 +206,20 @@ async function loadWeights(lab) {
       ]);
       const weights = {current, short, closure, override, uncertainty};
       if (lab !== labs.longrepair) weights.long = await releaseFleetModel("longrepair", 13, metadata.longHash, "fit");
-      if ([labs.moverecall, labs.switchcost, labs.addguard, labs.preposition, labs.fridayguard, labs.fridayreturn, labs.reopenswitch, labs.fridayservice, labs.vetoguard, labs.vetokeep, labs.vetosave].includes(lab)) weights.previous = await releaseFleetModel("longmove", 13, metadata.previousHash, "fit");
-      if ([labs.switchcost, labs.addguard, labs.preposition, labs.fridayguard, labs.fridayreturn, labs.reopenswitch, labs.fridayservice, labs.vetoguard, labs.vetokeep, labs.vetosave].includes(lab)) weights.recall = await releaseFleetModel("moverecall",13,metadata.recallHash,"fit");
-      if ([labs.addguard, labs.preposition, labs.fridayguard, labs.fridayreturn, labs.reopenswitch, labs.fridayservice, labs.vetoguard, labs.vetokeep, labs.vetosave].includes(lab)) weights.parent = await releaseFleetModel("switchcost", 73, metadata.parentHash, "fit");
-      if (lab === labs.fridayguard || lab === labs.fridayreturn || lab === labs.reopenswitch || lab === labs.fridayservice || lab === labs.vetoguard || lab === labs.vetokeep || lab === labs.vetosave) {
+      if ([labs.moverecall, labs.switchcost, labs.addguard, labs.preposition, labs.fridayguard, labs.fridayreturn, labs.reopenswitch, labs.fridayservice, labs.vetoguard, labs.vetokeep, labs.vetosave, labs.forecastdefault].includes(lab)) weights.previous = await releaseFleetModel("longmove", 13, metadata.previousHash, "fit");
+      if ([labs.switchcost, labs.addguard, labs.preposition, labs.fridayguard, labs.fridayreturn, labs.reopenswitch, labs.fridayservice, labs.vetoguard, labs.vetokeep, labs.vetosave, labs.forecastdefault].includes(lab)) weights.recall = await releaseFleetModel("moverecall",13,metadata.recallHash,"fit");
+      if ([labs.addguard, labs.preposition, labs.fridayguard, labs.fridayreturn, labs.reopenswitch, labs.fridayservice, labs.vetoguard, labs.vetokeep, labs.vetosave, labs.forecastdefault].includes(lab)) weights.parent = await releaseFleetModel("switchcost", 73, metadata.parentHash, "fit");
+      if (lab === labs.fridayguard || lab === labs.fridayreturn || lab === labs.reopenswitch || lab === labs.fridayservice || lab === labs.vetoguard || lab === labs.vetokeep || lab === labs.vetosave || lab === labs.forecastdefault) {
         weights.preposition101 = await releaseFleetModel("preposition", 101, metadata.preposition101Hash, "fit");
         weights.preposition211 = await releaseFleetModel("preposition", 211, metadata.preposition211Hash, "fit");
       }
       if (lab === labs.fridayreturn) weights.guard73 = await releaseFleetModel("fridayguard", 73, metadata.guard73Hash, "fit");
-      if (lab === labs.reopenswitch || lab === labs.fridayservice || lab === labs.vetoguard || lab === labs.vetokeep || lab === labs.vetosave) weights.return73 = await releaseFleetModel("fridayreturn",73,metadata.return73Hash,"fit");
-      if (lab === labs.fridayservice || lab === labs.vetoguard || lab === labs.vetokeep || lab === labs.vetosave) weights.reopen73 = await releaseFleetModel("reopenswitch",73,metadata.reopen73Hash,"fit");
-      if (lab === labs.vetoguard || lab === labs.vetokeep || lab === labs.vetosave) weights.parent211 = await releaseFleetModel("fridayservice",211,metadata.parent211Hash,"aggregate-fit");
-      if (lab === labs.vetokeep || lab === labs.vetosave) weights.guard73 = await releaseFleetModel("vetoguard",73,metadata.guard73Hash,"fit");
-      if (lab === labs.vetosave) weights.keep73 = await releaseFleetModel("vetokeep",73,metadata.keep73Hash,"fit");
+      if (lab === labs.reopenswitch || lab === labs.fridayservice || lab === labs.vetoguard || lab === labs.vetokeep || lab === labs.vetosave || lab === labs.forecastdefault) weights.return73 = await releaseFleetModel("fridayreturn",73,metadata.return73Hash,"fit");
+      if (lab === labs.fridayservice || lab === labs.vetoguard || lab === labs.vetokeep || lab === labs.vetosave || lab === labs.forecastdefault) weights.reopen73 = await releaseFleetModel("reopenswitch",73,metadata.reopen73Hash,"fit");
+      if (lab === labs.vetoguard || lab === labs.vetokeep || lab === labs.vetosave || lab === labs.forecastdefault) weights.parent211 = await releaseFleetModel("fridayservice",211,metadata.parent211Hash,"aggregate-fit");
+      if (lab === labs.vetokeep || lab === labs.vetosave || lab === labs.forecastdefault) weights.guard73 = await releaseFleetModel("vetoguard",73,metadata.guard73Hash,"fit");
+      if (lab === labs.vetosave || lab === labs.forecastdefault) weights.keep73 = await releaseFleetModel("vetokeep",73,metadata.keep73Hash,"fit");
+      if (lab === labs.forecastdefault) weights.save73 = await releaseFleetModel("vetosave",73,metadata.save73Hash,"fit");
       return weights;
     }
     const current = await releaseFleetModel(name,metadata.primarySeed,metadata.weightHashes[metadata.primarySeed]);
@@ -292,6 +297,8 @@ const usage = `Benchmark an agent on fixed DISPATCH freight shifts (Node.js 22+)
   Veto Keep also includes guard73, the prior veto guard on the new weeks. The matched prior is publicPrior.
   node tools/reserve.mjs --suite vetosave --split validation --policy ./examples/fleetweek-agent.mjs --out my-veto-save.json
   Veto Save adds keep73 (previous retention policy), active-73/101/211 and active-prior.
+  node tools/reserve.mjs --suite forecastdefault --split validation --policy ./examples/fleetweek-agent.mjs --out my-forecast-default.json
+  Forecast Default compares forecast, parent211, always, alwaysChallenge and earlier fleet policies. Use fit-73/101/211, publicPrior or diagnostic-73/101/211 and diagnostic-prior.
   node tools/reserve.mjs --suite switchcost --split test --policy ./examples/fleetweek-agent.mjs --out switchcost.json
   node tools/reserve.mjs --suite moverecall --split test --policy ./examples/fleetweek-agent.mjs --out moverecall.json
   node tools/reserve.mjs --suite longmove --split test --policy ./examples/fleetweek-agent.mjs --out longmove.json
@@ -345,7 +352,7 @@ const usage = `Benchmark an agent on fixed DISPATCH freight shifts (Node.js 22+)
   node tools/reserve.mjs --manifest
   node tools/reserve.mjs --verify my-result.json
 
---suite NAME              reserve (default), drift, turns, closes, trust, rally, survey, booking, paid, tariff, lastslot, loadchoice, waitcost, fleetweek, overnight, override, uncertainty, loss, closure, longrepair, shortdefault, longmove, moverecall, switchcost, addguard, preposition, fridayguard, fridayreturn, reopenswitch, fridayservice, vetoguard, vetokeep or vetosave.
+--suite NAME              reserve (default), drift, turns, closes, trust, rally, survey, booking, paid, tariff, lastslot, loadchoice, waitcost, fleetweek, overnight, override, uncertainty, loss, closure, longrepair, shortdefault, longmove, moverecall, switchcost, addguard, preposition, fridayguard, fridayreturn, reopenswitch, fridayservice, vetoguard, vetokeep, vetosave or forecastdefault.
                           Overnight adds fresh weeks and a double-return archive. Policies: rl, planner, previous, greedy, noEmpty.
                           Fleetweek compares two trucks across five days; policies are rl, planner and greedy.
 --split NAME              test or validation. Turns, Closes, Trust, Rally, Survey and Booking also offer retention.
@@ -468,7 +475,7 @@ async function saveReport(path, report) {
 }
 
 function display(report) {
-  if ([FLEET_SUITE, OVERNIGHT_SUITE, OVERRIDE_SUITE, UNCERTAINTY_SUITE, LOSS_SUITE, CLOSURE_SUITE, LONGREPAIR_SUITE, SHORTDEFAULT_SUITE, LONGMOVE_SUITE, MOVERECALL_SUITE, SWITCHCOST_SUITE, ADDGUARD_SUITE, PREPOSITION_SUITE, FRIDAYGUARD_SUITE, FRIDAYRETURN_SUITE, REOPENSWITCH_SUITE, FRIDAYSERVICE_SUITE, VETOGUARD_SUITE, VETOKEEP_SUITE, VETOSAVE_SUITE].includes(report.suite)) {
+  if ([FLEET_SUITE, OVERNIGHT_SUITE, OVERRIDE_SUITE, UNCERTAINTY_SUITE, LOSS_SUITE, CLOSURE_SUITE, LONGREPAIR_SUITE, SHORTDEFAULT_SUITE, LONGMOVE_SUITE, MOVERECALL_SUITE, SWITCHCOST_SUITE, ADDGUARD_SUITE, PREPOSITION_SUITE, FRIDAYGUARD_SUITE, FRIDAYRETURN_SUITE, REOPENSWITCH_SUITE, FRIDAYSERVICE_SUITE, VETOGUARD_SUITE, VETOKEEP_SUITE, VETOSAVE_SUITE, FORECASTDEFAULT_SUITE].includes(report.suite)) {
     console.log(report.suite + " / " + report.split + " / " + report.policy + " / " + report.cases.length + " weeks");
     const all = report.summary.all;
     console.table(Object.entries(all.policies).map(([name,p]) => ({policy: name, netCredits: p.net.toFixed(2),
@@ -476,12 +483,18 @@ function display(report) {
     for (const [name, c] of Object.entries(all.comparisons)) {
       console.log("Agent minus " + name + " in weekly credits: " + c.net.toFixed(2) + " [" + c.net95.map(n => n.toFixed(2)).join(", ") + "]; on-time difference " + c.servicePP.toFixed(3) + " pp [" + c.service95.map(n => n.toFixed(3)).join(", ") + "].");
     }
-    if ([FRIDAYGUARD_SUITE,FRIDAYRETURN_SUITE,REOPENSWITCH_SUITE, FRIDAYSERVICE_SUITE, VETOGUARD_SUITE, VETOKEEP_SUITE, VETOSAVE_SUITE].includes(report.suite)) {
+    if ([FRIDAYGUARD_SUITE,FRIDAYRETURN_SUITE,REOPENSWITCH_SUITE, FRIDAYSERVICE_SUITE, VETOGUARD_SUITE, VETOKEEP_SUITE, VETOSAVE_SUITE, FORECASTDEFAULT_SUITE].includes(report.suite)) {
       console.log("Friday signed deliveries served across the bank: " + all.friday.agentTotal);
       console.table(Object.entries(all.friday.comparisons).map(([policy, c]) => ({
         baseline:policy, saved:c.saved, missed:c.lost, netDeliveries:c.net,
         perWeek:c.perWeek.toFixed(5), paired95:c.perWeek95.map(n => n.toFixed(5)).join(" to "),
       })));
+    }
+    if (report.suite === FORECASTDEFAULT_SUITE) {
+      console.table(all.scoreboard);
+      console.table([["More weekly credits than parent 211",all.goals.netParent],["More signed Friday deliveries than parent 211",all.goals.fridayParent],
+        ["More weekly credits than taking every switch",all.goals.netAlways],["More signed Friday deliveries than taking every switch",all.goals.fridayAlways]]
+        .map(([test,passed])=>({test,passed})));
     }
     if (report.suite === VETOKEEP_SUITE || report.suite === VETOSAVE_SUITE) {
       console.table(all.scoreboard);
@@ -619,6 +632,15 @@ async function main() {
   const available = lab.references(weights);
   if (lab === labs.vetoguard) available.publicPrior=makeVetoGuardPolicy(weights.current,weights,{priorOnly:true});
   if (lab === labs.vetokeep) available.publicPrior=makeVetoKeepPolicy(weights.current,weights,{priorOnly:true});
+  if (lab === labs.forecastdefault) {
+    available.publicPrior=makeForecastDefaultPolicy(weights.current,weights,{priorOnly:true});
+    if(/^diagnostic-(73|101|211|prior)$/.test(policy)){
+      const release=await loadRelease("forecastdefault"),priorOnly=policy==="diagnostic-prior";
+      const seed=priorOnly?release.primarySeed:Number(policy.slice("diagnostic-".length));
+      const model=await releaseFleetModel("forecastdefault",seed,release.weightHashes[seed],"fit");
+      available[policy]=makeForecastDefaultPolicy(model,weights,{diagnostic:true,priorOnly});
+    }
+  }
   if (lab === labs.vetosave) {
     available.publicPrior=makeVetoSavePolicy(weights.current,weights,{priorOnly:true});
     if(/^active-(73|101|211|prior)$/.test(policy)){
@@ -645,7 +667,7 @@ async function main() {
     const fitted = await releaseFleetModel("addguard", 101, release.weightHashes[101], "fit");
     available[policy] = lab.references({...weights, current:selectionRunnerUp(fitted)}).rl;
   }
-  if ([labs.switchcost, labs.addguard, labs.preposition, labs.fridayguard, labs.fridayreturn, labs.reopenswitch, labs.fridayservice, labs.vetoguard, labs.vetokeep, labs.vetosave].includes(lab) && /^fit-\d+$/.test(policy)) {
+  if ([labs.switchcost, labs.addguard, labs.preposition, labs.fridayguard, labs.fridayreturn, labs.reopenswitch, labs.fridayservice, labs.vetoguard, labs.vetokeep, labs.vetosave, labs.forecastdefault].includes(lab) && /^fit-\d+$/.test(policy)) {
     const seed = Number(policy.slice(4));
     const name = fleetStudy(lab);
     const release = await loadRelease(name);
