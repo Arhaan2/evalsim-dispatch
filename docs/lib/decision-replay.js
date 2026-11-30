@@ -25,7 +25,7 @@ export function decisionReplay(title = "Decision replay", emptyMessage = "") {
   element.append(bar, chooser, body);
 
   let steps = [], index = 0, lastFrame, truckView;
-  function render(playLeg = false) {
+  function render(playLeg = false, truckId) {
     element.hidden = !steps.length && !emptyMessage;
     controls.hidden = !steps.length;
     const current = steps[index];
@@ -38,7 +38,7 @@ export function decisionReplay(title = "Decision replay", emptyMessage = "") {
       body.replaceChildren(text("span", emptyMessage));
       return;
     }
-    if (current.route && current !== lastFrame) {
+    if (current.route && (current !== lastFrame || truckId)) {
       if (!truckView) {
         truckView = createTruckView(current.route.network);
         body.before(truckView.element);
@@ -46,7 +46,7 @@ export function decisionReplay(title = "Decision replay", emptyMessage = "") {
       let direction = 0;
       if (lastFrame && lastFrame === steps[index - 1]) direction = 1;
       if (lastFrame && lastFrame === steps[index + 1]) direction = -1;
-      truckView.show(current.route.trucks, direction, playLeg);
+      truckView.show(current.route.trucks, direction, playLeg, truckId);
     }
     lastFrame = current;
     count.textContent = (index + 1) + " / " + steps.length;
@@ -63,10 +63,10 @@ export function decisionReplay(title = "Decision replay", emptyMessage = "") {
   }
   previous.onclick = () => { if (index > 0) { index--; render(); } };
   next.onclick = () => { if (index + 1 < steps.length) { index++; render(); } };
-  function show(frames, position = frames.length - 1, {playLeg = false} = {}) {
+  function show(frames, position = frames.length - 1, {playLeg = false, truckId} = {}) {
     steps = frames;
     index = Math.max(0, Math.min(position, steps.length - 1));
-    render(playLeg);
+    render(playLeg, truckId);
   }
   function showPaths(paths, selected, position) {
     select.replaceChildren(...paths.map(([name], i) => new Option(name, String(i))));

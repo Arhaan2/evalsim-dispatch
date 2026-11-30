@@ -1,0 +1,66 @@
+:root {
+  color-scheme: light;
+  --ink: #142b23;
+  --muted: #46594d;
+  --soft: #edf0e6;
+  --lime: #d8ed94;
+  font: 100%/1.4 system-ui, -apple-system, sans-serif;
+  color: var(--ink);
+}
+* { box-sizing: border-box; }
+body, h1, p, figure { margin: 0; }
+[hidden] { display: none !important; }
+main { container-type: inline-size; padding: .375rem; }
+.decision-head, .decision-title, .decision-controls,
+.truck-view figcaption, .truck-toolbar, .truck-picker {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .65rem;
+}
+.decision-head, .truck-view figcaption { justify-content: space-between; }
+.decision-head { margin-bottom: .6rem; }
+.decision-title { align-items: baseline; }
+#moment { font-size: clamp(1.1rem, 4cqi, 1.5rem); font-weight: 600; letter-spacing: -.035em; line-height: 1.14; }
+#position, .truck-leg, .truck-picker { color: var(--muted); font-size: .875rem; }
+.decision-controls { flex-wrap: nowrap; gap: .3rem; }
+button, select, summary, a { touch-action: manipulation; cursor: pointer; }
+button, select {
+  font: 600 .875rem/1.2 system-ui, -apple-system, sans-serif;
+  min-height: 44px;
+  border: 0;
+  border-radius: .25rem;
+  padding: .55rem .85rem;
+  color: var(--ink);
+  background: var(--soft);
+}
+#next { color: white; background: var(--ink); }
+button:enabled:hover, select:hover { background: var(--lime); }
+#next:enabled:hover { background: #34533c; }
+button:disabled { opacity: .46; cursor: default; }
+:where(button, select, summary, a):focus-visible { outline: 3px solid #526c26; outline-offset: 2px; }
+.truck-canvas {
+  width: 100%; height: clamp(10.75rem, 35cqi, 19rem);
+  display: block; background: #d7dfc3;
+}
+.truck-view figcaption { padding-block: .6rem; }
+.truck-route-name { display: block; font-size: clamp(1rem, 3cqi, 1.2rem); font-weight: 630; letter-spacing: -.02em; }
+.truck-leg { display: block; font-variant-numeric: tabular-nums; }
+.truck-picker { gap: .4rem; }
+#decision { line-height: 1.5; font-size: .94rem; }
+#ledger { font-variant-numeric: tabular-nums; }
+#balance, #full-replay {
+  min-height: 44px;
+  width: fit-content;
+  padding-block: .65rem;
+  color: var(--ink);
+  font-size: .9rem;
+  font-weight: 600;
+}
+#equation { color: var(--muted); font-size: .9rem; padding-bottom: .4rem; }
+#full-replay { display: inline-flex; align-items: center; gap: .3rem; }
+@container (max-width: 29rem) {
+  .decision-title { display: grid; gap: .1rem; }
+  .decision-controls { flex-wrap: wrap; max-width: 100%; }
+  .decision-controls button { padding-inline: .65rem; }
+}
+@media (forced-colors: active) {
+  button, select { border: 1px solid ButtonText; }
+}

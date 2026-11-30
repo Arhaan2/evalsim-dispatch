@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fffefa">
+  <title>Three Fleet Week decisions · EvalSim DISPATCH</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/mark.svg?v=2">
+  <link rel="stylesheet" href="./fleet-preview.css">
+  <script type="module" src="./fleet-preview.js"></script>
+</head>
+<body>
+  <main id="preview" aria-label="Three decisions from the Fleet Week replay">
+    <div id="player" hidden>
+      <header class="decision-head">
+        <div class="decision-title" aria-live="polite" aria-atomic="true">
+          <h1 id="moment">Monday morning</h1><span id="position">Decision 1 of 3</span>
+        </div>
+        <div class="decision-controls" role="group" aria-label="Step through decisions">
+          <button type="button" id="previous" disabled>Previous</button>
+          <button type="button" id="next">Next</button>
+        </div>
+      </header>
+      <div id="truck"></div>
+      <p id="decision"></p>
+      <details id="ledger">
+        <summary id="balance"></summary>
+        <p id="equation"></p>
+      </details>
+    </div>
+    <noscript><p>Open the full replay to explore the five-day fleet study.</p></noscript>
+    <a id="full-replay" href="./fleetweek.html#truck-replay" target="_top">Open full replay <span aria-hidden="true">→</span></a>
+  </main>
+  <!-- fleet-preview-data-start -->
+<script type="application/json" id="fleet-preview-data">{"week":{"family":"slow-handoff","seed":20261125},"network":{"nodes":[{"id":"Harbor","name":"Harbor","x":0,"z":0},{"id":"Inland","name":"Inland","x":178,"z":-91},{"id":"Junction","name":"Junction","x":285,"z":146}],"roads":[{"from":"Harbor","to":"Inland","points":[[0,0],[41,-12],[90,-48],[129,-50],[178,-91]]},{"from":"Harbor","to":"Junction","points":[[0,0],[42,28],[99,50],[149,84],[213,105],[285,146]]},{"from":"Inland","to":"Junction","points":[[178,-91],[203,-56],[221,6],[245,74],[285,146]]}]},"frames":[{"when":"Monday morning","decision":"Truck 1 · Contract to Inland. Truck 2 · Move empty to Harbor.","check":"Balanced · 38 freight − 9 loaded travel − 12 empty travel − 0 penalties = 17 credits.","ok":true,"before":0,"net":17,"trucks":[{"id":"truck-1","label":"Truck 1","from":"Harbor","to":"Inland","miles":20,"loaded":true,"action":"Contract to Inland"},{"id":"truck-2","label":"Truck 2","from":"Inland","to":"Harbor","miles":20,"loaded":false,"action":"Move empty to Harbor"}]},{"when":"Monday afternoon","decision":"Truck 1 · Wait at Inland. Truck 2 · Contract to Junction.","check":"Balanced · 78 freight − 23 loaded travel − 12 empty travel − 0 penalties = 43 credits.","ok":true,"before":17,"net":43,"trucks":[{"id":"truck-1","label":"Truck 1","from":"Inland","to":"Inland","miles":0,"loaded":false,"action":"Wait at Inland"},{"id":"truck-2","label":"Truck 2","from":"Harbor","to":"Junction","miles":32,"loaded":true,"action":"Contract to Junction"}]},{"when":"Tuesday morning","decision":"Truck 1 · Spot B to Junction. Truck 2 · Contract to Harbor.","check":"Balanced · 153 freight − 49 loaded travel − 12 empty travel − 0 penalties = 92 credits.","ok":true,"before":43,"net":92,"trucks":[{"id":"truck-1","label":"Truck 1","from":"Inland","to":"Junction","miles":26,"loaded":true,"action":"Spot B to Junction"},{"id":"truck-2","label":"Truck 2","from":"Junction","to":"Harbor","miles":32,"loaded":true,"action":"Contract to Harbor"}]}]}</script>
+<!-- fleet-preview-data-end -->
+</body>
+</html>
