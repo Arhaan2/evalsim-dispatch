@@ -58,6 +58,7 @@ button:disabled { opacity: .46; cursor: default; }
 #full-replay { display: inline-flex; align-items: center; gap: .3rem; }
 @container (max-width: 29rem) {
   .decision-title { display: grid; gap: .1rem; }
+  .decision-controls { flex-wrap: wrap; max-width: 100%; }
   .decision-controls button { padding-inline: .65rem; }
 }
 @media (forced-colors: active) {
