@@ -1,3 +1,4 @@
+import { decisionReplay, recordFreightStep, settleReplayLink } from "./lib/decision-replay.js";
 import {
   createReserve, observeReserve, pointPlanner, RESERVE_FAMILIES, stepReserve, stochasticPlanner, verifyReserve,
 } from "./lib/reserve.js";
@@ -14,6 +15,11 @@ const forecastNotes = {
 };
 const initial = { seed: RESERVE_SUITE.splits.test.start, family: "surge" };
 let config, shift, released, imported;
+const journal = decisionReplay("Your decision replay", "Book or pass on an offer to inspect its ledger.");
+$("session-heading").parentElement.after(journal.element);
+let frames = [];
+
+const world = { observe: observeReserve, step: stepReserve, verify: verifyReserve };
 
 function readConfig(seed, family) {
   if (!/^\d{1,10}$/.test(seed) || Number(seed) > 0xffffffff || !RESERVE_FAMILIES.includes(family)) {
@@ -40,7 +46,9 @@ function renderDesk() {
 
 function start(settings, actions = []) {
   const state = createReserve(settings);
-  actions.forEach(action => stepReserve(state, action));
+  const openingFrames = [];
+  actions.forEach(action => recordFreightStep(world, state, action, openingFrames));
+  frames = openingFrames; journal.show(frames);
   config = settings;
   shift = state;
   $("family").value = config.family;
@@ -51,9 +59,10 @@ function start(settings, actions = []) {
 
 function act(id) {
   const old = observeReserve(shift);
-  stepReserve(shift, id);
+  recordFreightStep(world, shift, id, frames);
   // With no capacity left, passing is the only legal choice in each remaining wave.
-  if (old.slots === 0) while (!shift.done) stepReserve(shift, "pass");
+  if (old.slots === 0) while (!shift.done) recordFreightStep(world, shift, "pass", frames);
+  journal.show(frames);
   renderDesk();
   $("status").textContent = (old.slots === 0 ? "Remaining offers passed." : "Wave " + (old.wave + 1) + (id === "accept" ? " booked." : " passed."))
     + (shift.done ? " Final contribution " + shift.net + " credits." : " Next offer " + observeReserve(shift).offer.net + " net credits.");
@@ -61,7 +70,7 @@ function act(id) {
   else if (!$("accept").hidden && $("accept").disabled && id === "accept") $("pass").focus();
 }
 
-function replay(decide) {
+function replay(decide, frames) {
   const state = createReserve(config);
   const actions = [], offers = [];
   while (!state.done) {
@@ -69,7 +78,8 @@ function replay(decide) {
     const id = decide(o);
     offers.push(o.offer.net);
     actions.push(id);
-    stepReserve(state, id);
+    if (frames) recordFreightStep(world, state, id, frames);
+    else stepReserve(state, id);
   }
   const result = verifyReserve(state);
   if (result.violations.length) throw new Error("Replay failed the freight verifier.");
@@ -78,7 +88,10 @@ function replay(decide) {
 
 function renderComparison() {
   const point = replay(pointPlanner), stochastic = replay(stochasticPlanner);
-  const rl = released && replay(o => chooseReserve(o, released.checkpoint.weights));
+  const agentFrames = [];
+  const rl = released && replay(o => chooseReserve(o, released.checkpoint.weights), agentFrames);
+  const agentReplay = decisionReplay("Reserve RL decision replay");
+  agentReplay.show(agentFrames, 0);
   const importedCase = imported?.cases.find(c => c.seed === config.seed && c.family === config.family);
   const columns = [
     { label: "You", actions: shift.calls.map(c => c.id), net: shift.done ? shift.net : "In play" },
@@ -105,7 +118,7 @@ function renderComparison() {
   const note = text("p", "RL uses the released Q-learning checkpoint. Point uses forecast means. Dist. uses the full distribution."
     + (importedCase ? " Agent is your replay-verified local policy." : ""));
   note.className = "result-note";
-  $("comparison").replaceChildren(scrollTable(el), note);
+  $("comparison").replaceChildren(agentReplay.element, scrollTable(el), note);
   if (rl) {
     const gap = rl.net - point.net;
     const line = text("p", gap === 0 ? "RL and the point planner tied on this shift."
@@ -271,7 +284,7 @@ function init() {
   }
   window.addEventListener("hashchange", revealComparison);
   revealComparison();
-  loadResults();
+  settleReplayLink(loadResults());
 }
 
 try { init(); }

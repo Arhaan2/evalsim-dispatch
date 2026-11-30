@@ -7,6 +7,7 @@ import {
   verify,
   snapshot,
 } from "./lib/world.js";
+import { decisionReplay } from "./lib/decision-replay.js";
 import { chooseAction } from "./lib/policy.js";
 import { createHarborPlanner } from "./lib/harbor-planner.js";
 import { drawChallenge } from "./lib/challenger.js";
@@ -22,6 +23,9 @@ const names = {
   "challenger-trained": "Challenger-trained RL",
   "challenger-uniform": "Matched uniform RL",
 };
+const journal = decisionReplay("Operator decision replay", "Play or step through the episode to inspect the selected operator’s calls.");
+document.querySelector(".details-head").after(journal.element);
+let episodeEvidence = [];
 const pct = (fraction) =>
   (fraction * 100).toLocaleString("en-US", { maximumFractionDigits: 1 }) + "%";
 const decimal = (value) =>
@@ -164,6 +168,18 @@ function build(autoplay = false, updateUrl = false) {
   stop();
   config = nextConfig;
   runs = [execute(config, config.operator), execute(config, config.rival)];
+  episodeEvidence = runs.map(run => run.frames.slice(1).map((frame, i) => {
+    const before = run.frames[i].score, score = frame.score;
+    const ok = !score.violations.length;
+    const call = frame.action.tool.replaceAll("_"," ");
+    const args = Object.entries(frame.action).filter(([key]) => key !== "tool").map(([key,value]) => key + " " + value);
+    return {when: run.name + " · tick " + frame.state.tick, decision: call[0].toUpperCase() + call.slice(1) +
+        (args.length ? " · " + args.join(", ") : "") + ".",
+      change: (frame.result.ok ? "" : "Call rejected. ") + frame.result.message + " Budget " + before.budgetRemaining + " → " + score.budgetRemaining +
+        ". On-time units " + before.fulfilled + " → " + score.fulfilled + ".",
+      check: ok ? "Reconciled the shipment ledger, inventory and freight charges. " + score.fulfilled + " of " + score.totalDemand +
+        " units on time, " + score.spend + " credits spent." : "Ledger mismatch. " + score.violations.join(" "), ok};
+  }));
   frameIndex = 0;
   selected = null;
   $("scrub").max = maxIndex();
@@ -357,6 +373,7 @@ function renderInspector() {
     }),
   );
   const used = Math.min(frameIndex, run.frames.length - 1);
+  journal.follow(episodeEvidence[idx], used - 1);
   const recent = run.frames.slice(Math.max(1, used - 3), used + 1).reverse();
   if (recent.length) {
     $("trace").replaceChildren(

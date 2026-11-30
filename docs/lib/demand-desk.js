@@ -1,3 +1,4 @@
+import { decisionReplay, recordFreightStep, settleReplayLink } from "./decision-replay.js";
 import { $, cell, num, renderOffer, scrollTable, shiftUrl, signed, table, text } from "./freight-view.js";
 
 export function dataRow(body, values) {
@@ -28,6 +29,9 @@ export function mountDemandDesk({ suite, patterns, world, names, policies, check
   const refs = Object.keys(names);
   const urlFor = picker?.url ?? shiftUrl;
   let config, shift, weights, imported;
+  const journal = decisionReplay("Your decision replay", "Book or pass on an offer to inspect its ledger.");
+  $("session-heading").parentElement.after(journal.element);
+  let frames = [];
 
   function checkConfig(choice, rawSeed) {
     if (!/^\d{1,10}$/.test(rawSeed) || Number(rawSeed) > 0xffffffff) throw new Error("Use a whole-number seed from 0 to 4294967295.");
@@ -65,7 +69,9 @@ export function mountDemandDesk({ suite, patterns, world, names, policies, check
 
   function start(settings, actions = []) {
     const next = world.create(settings);
-    for (const action of actions) world.step(next, action);
+    const openingFrames = [];
+    for (const action of actions) recordFreightStep(world, next, action, openingFrames);
+    frames = openingFrames; journal.show(frames);
     if (picker && shift) {
       $("compare").open = false;
       $("comparison").replaceChildren();
@@ -81,8 +87,9 @@ export function mountDemandDesk({ suite, patterns, world, names, policies, check
 
   function play(action) {
     const old = world.observe(shift);
-    world.step(shift, action);
-    if (!old.slots) while (!shift.done) world.step(shift, "pass");
+    recordFreightStep(world, shift, action, frames);
+    if (!old.slots) while (!shift.done) recordFreightStep(world, shift, "pass", frames);
+    journal.show(frames);
     renderDesk();
     $("status").textContent = shift.done ? "Shift complete. You earned " + shift.net + " net credits."
       : "Wave " + (old.wave + 1) + (action === "accept" ? " booked." : " passed.") + " Next offer " + world.observe(shift).offer.net + " credits.";
@@ -90,9 +97,13 @@ export function mountDemandDesk({ suite, patterns, world, names, policies, check
     else if ($("accept").disabled) $("pass").focus();
   }
 
-  function run(decide) {
+  function run(decide, frames) {
     const state = world.create(config);
-    while (!state.done) world.step(state, decide(world.observe(state)));
+    while (!state.done) {
+      const action = decide(world.observe(state));
+      if (frames) recordFreightStep(world, state, action, frames);
+      else world.step(state, action);
+    }
     const score = world.verify(state);
     if (score.violations.length) throw new Error("The replay did not reconcile.");
     return { net: score.net, actions: state.calls.map(c => c.id) };
@@ -103,7 +114,8 @@ export function mountDemandDesk({ suite, patterns, world, names, policies, check
     while (!completed.done) world.step(completed, "pass");
     const history = world.observe(completed).history;
     const importedCase = imported?.cases.find(c => c.family === config.family && c.seed === config.seed);
-    const operators = Object.fromEntries(Object.entries(policies(weights)).map(([key, decide]) => [key, run(decide)]));
+    const agentFrames = [];
+    const operators = Object.fromEntries(Object.entries(policies(weights)).map(([key, decide]) => [key, run(decide, key === "rl" ? agentFrames : null)]));
     const columns = [
       { label: "You", actions: shift.calls.map(c => c.id), net: shift.done ? shift.net : "In play" },
       ...(importedCase ? [{ label: "Agent", ...importedCase }] : []),
@@ -142,7 +154,9 @@ export function mountDemandDesk({ suite, patterns, world, names, policies, check
       " True odds are revealed here after replay. Agents saw posted quotes and signed offers.");
     note.className = "description";
     if (importedCase) divergence.push(text("p", "The Agent column replays " + imported.policy + "."));
-    $("comparison").replaceChildren(...divergence, scrollTable(grid), text("h3", "Behind the forecast"), note, scrollTable(audit));
+    const agentReplay = decisionReplay((names.rl ?? "Agent") + " decision replay");
+    agentReplay.show(agentFrames, 0);
+    $("comparison").replaceChildren(agentReplay.element, ...divergence, scrollTable(grid), text("h3", "Behind the forecast"), note, scrollTable(audit));
     if (renderPair) renderPair($("comparison"), config, weights);
   }
 
@@ -270,7 +284,7 @@ export function mountDemandDesk({ suite, patterns, world, names, policies, check
     }
     window.addEventListener("hashchange", reveal);
     reveal();
-    loadEvidence();
+    settleReplayLink(loadEvidence());
   }
 
   try { init(); }

@@ -1,8 +1,10 @@
+import {installClosureReplays} from "./closure-replay.js";
 import {installCaseDesk} from "./fleet-case-desk.js";
 import {cardMarkup,cardURL,exportCard,parseCardHash,weekMarkup} from "./closure-scorecard.js";
 
 export function installClosureDesk({page, workerURL, version, onVerifiedChange}) {
   installCaseDesk();
+  installClosureReplays(page);
   const get=id=>document.getElementById(id);
   const desk=get("verify-desk"), input=get("report"), status=get("report-status"), panel=get("verified");
   const field=get("report-week"), log=get("report-week-log"), sharing=get("share-status");

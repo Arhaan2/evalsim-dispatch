@@ -1,3 +1,4 @@
+import { decisionReplay } from "./lib/decision-replay.js";
 import { CUTOFF_VERSION, availableCalls, createShift, noCheck, observeShift, planner, stepShift, verifyShift } from './lib/cutoff.js';
 import { chooseCutoff } from './lib/cutoff-policy.js';
 import { TRACE_FORMAT } from './lib/lab.js';
@@ -10,6 +11,8 @@ const splitNames = { train: 'Training layouts', validation: 'Validation layouts'
 const defaultConfig = { seed: 42, split: 'test', family: 'uncertain', variant: 0 };
 const completed = new Map();
 let config, shift, history;
+const journal = decisionReplay('Shift decision replay', 'Choose a dispatch action to inspect the freight manifest.');
+el('shift').querySelector('.shift-top').after(journal.element);
 let operators = [['Planner', planner], ['Skip inspection', noCheck]];
 
 function element(tag, content, className) {
@@ -59,12 +62,21 @@ function setCase(next, actions = []) {
   setUrl();
 }
 
+function cutoffEvidence(before, after, label, score) {
+  const ok = !score.violations.length && score.spend === after.spent;
+  const events = after.events.slice(before.events.length).map(event => event.text);
+  return {when: 'Tick ' + before.tick, decision: label + '.',
+    change: events.join(' ') + ' Budget ' + (before.budget - before.spent) + ' → ' + (after.budget - after.spent) + ' credits.',
+    check: ok ? 'Reconciled calls, carrier windows, stock and charges. ' + metricsText(score) + '.' :
+      'Manifest mismatch. ' + (score.violations.join(' ') || 'The recorded spend differs from the budget.'), ok};
+}
+
 function takeAction(id) {
   const before = observeShift(shift);
   const action = availableCalls(before).find(choice => choice.id === id);
   if (!action) throw new Error('Unavailable shared action');
   const after = stepShift(shift, id);
-  history.push({ id, label: action.label, before, after, events: after.events.slice(before.events.length) });
+  history.push({ id, label: action.label, before, after, evidence:cutoffEvidence(before, after, action.label, verifyShift(shift)), events: after.events.slice(before.events.length) });
 }
 
 function renderTimeline(obs) {
@@ -115,6 +127,7 @@ function pairKey() {
 function render() {
   const obs = observeShift(shift);
   const last = history.at(-1);
+  journal.show(history.map(turn => turn.evidence));
   el('case-label').textContent = `Seed ${config.seed} · Case ${caseNames[config.variant]} · ${familyNames[config.family]} · ${splitNames[config.split]}`;
   el('twin').textContent = `Play the other stock placement (case ${caseNames[1 - config.variant]})`;
   renderTimeline(obs);
@@ -150,16 +163,18 @@ function render() {
 
 function runOperator(decide, variant) {
   const world = createShift({ ...config, variant });
-  const steps = [];
+  const steps = [], frames = [];
   let obs = observeShift(world);
   while (!obs.done) {
     const id = decide(obs);
     const call = availableCalls(obs).find(a => a.id === id);
     if (!call) throw new Error('Operator selected an unavailable call');
     steps.push(`Tick ${obs.tick} · ${call.label}`);
+    const before = obs;
     obs = stepShift(world, id);
+    frames.push(cutoffEvidence(before, obs, call.label, verifyShift(world)));
   }
-  return { steps, score: verifyShift(world) };
+  return { steps, frames, score: verifyShift(world) };
 }
 
 function table(headers, rows, className) {
@@ -193,6 +208,11 @@ function renderComparison() {
     const list = element('ul');
     runs.forEach((run, i) => { if (run) list.append(element('li', `Case ${caseNames[i]} · ${metricsText(run.score)}. ` + run.steps.join(' → '))); });
     group.append(element('summary', label + ' decisions'), list);
+    const selected = runs[config.variant];
+    if (selected?.frames) {
+      const replay = decisionReplay(label + ' · case ' + caseNames[config.variant]);
+      replay.show(selected.frames, 0); group.append(replay.element);
+    }
     return group;
   });
   el('operator-runs').replaceChildren(results, ...details);

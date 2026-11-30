@@ -1,3 +1,5 @@
+import { decisionReplay } from "./lib/decision-replay.js";
+import { fleetEvidence } from "./lib/fleet-replay.js";
 import {createFleetWeek, runFleetWeek, FLEET_DEPOTS, FLEET_FAMILIES} from "./lib/fleetweek.js";
 import {fleetReferences} from "./lib/fleetweek-benchmark.js";
 import {FLEET_SPLITS} from "./lib/fleetweek-study.js";
@@ -8,7 +10,9 @@ const num = n => new Intl.NumberFormat("en-US",{maximumFractionDigits:2}).format
 const round = epoch => days[Math.floor(epoch/2)] + (epoch%2 ? " afternoon" : " morning");
 const load = code => ({C:"Contract",S0:"Spot A",S1:"Spot B"})[code];
 let world, config, refs, release, submitted, verifier;
-const journey = [];
+const journey = [], frames = [];
+const journal = decisionReplay("Dispatch decision replay", "Dispatch the trucks to inspect their moves and travel costs.");
+byId("play").querySelector(".desk-top").after(journal.element);
 let comparison = false;
 const tables = (target, rows) => {
   byId(target).replaceChildren(...rows.map(cells => {
@@ -42,6 +46,7 @@ function preview() {
     (a.served ? "Contract covered." : "Includes a 34-credit missed-contract penalty.");
 }
 function render() {
+  journal.show(frames);
   const ledger = world.ledger;
   byId("week-balance").textContent = num(ledger.net) + " net credits · " + (ledger.contracts ?
     ledger.served + " of " + ledger.contracts + " contracts served" : "10 contracts due this week");
@@ -78,6 +83,8 @@ function reset(next) {
   config = next;
   world = createFleetWeek(config);
   journey.length = 0;
+  frames.length = 0;
+  journal.show(frames);
   byId("confirmation").textContent = "";
   byId("log").open = false;
   const url = new URL(location.href);
@@ -91,6 +98,7 @@ function dispatch(id) {
   const line = round(obs.epoch) + " · " + action.moves.map((code,i)=>"Truck "+(i+1)+": "+moveLabel(code,obs)).join("; ") +
     ". Round net " + num(action.net) + "; week net " + num(ledger.net) + ".";
   journey.push(line);
+  frames.push(fleetEvidence({observation:obs, action, ledger}));
 }
 byId("actions").onsubmit = e => {
   e.preventDefault();
