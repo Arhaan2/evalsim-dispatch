@@ -31,6 +31,7 @@ export const FLEET_PAIRS = Object.freeze([[0, 0], [0, 1], [0, 2], [1, 1], [1, 2]
 const pairLookup = [[0, 1, 2], [1, 3, 4], [2, 4, 5]];
 export function fleetPairIndex(positions) { return pairLookup[positions[0]][positions[1]]; }
 const distances = [[0, 20, 32], [20, 0, 26], [32, 26, 0]];
+export function fleetLegMiles(origin, destination) { return distances[origin][destination]; }
 const patterns = Object.freeze({
   "steady-market": "0000000000", eastbound: "0011220011", "late-transfer": "0000011111",
   alternating: "0101010101", "double-shift": "0001112222", "midweek-return": "0001111000",
@@ -64,7 +65,7 @@ function shifted(origin, offset) {
 function makeOrder(id, origin, destination, revenue) {
   return Object.freeze({
     id, kind: id === "C" ? "contract" : "spot", origin, destination, revenue,
-    loadedCost: Math.round(distances[origin][destination] * 0.45),
+    loadedCost: Math.round(fleetLegMiles(origin, destination) * 0.45),
   });
 }
 
@@ -104,7 +105,7 @@ export function fleetWeekBoardScenarios(epoch) {
 function options(origin, orders) {
   const moves = [{ code: "W", destination: origin, gross: 0, loadedCost: 0, emptyCost: 0, miles: 0 }];
   for (let depot = 0; depot < 3; depot++) if (depot !== origin) {
-    const miles = distances[origin][depot];
+    const miles = fleetLegMiles(origin, depot);
     moves.push({ code: "E" + depot, destination: depot, gross: 0, loadedCost: 0, emptyCost: Math.round(miles * 0.6), miles });
   }
   for (const order of orders) if (order.origin === origin) {

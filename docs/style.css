@@ -496,6 +496,16 @@ h3 {
   color: #fff;
   border-color: var(--ink);
 }
+.fleet-replay-link {
+  padding-inline: .95rem;
+  border-top: 1px solid var(--border);
+}
+.fleet-replay-link .text-action {
+  display: inline-flex;
+  align-items: center;
+  gap: .3em;
+  min-height: 44px;
+}
 .timeline {
   display: flex;
   align-items: center;
@@ -1508,3 +1518,64 @@ footer > span {
   .replay-evidence dl > div:nth-child(3) { animation-delay: 140ms; }
   @keyframes replay-arrive { from { transform: translateY(4px); } to { transform: none; } }
 }
+
+.decision-replay .truck-view {
+  margin: .8rem 0 .95rem;
+  border-block: 1px solid var(--border);
+}
+.decision-replay .truck-view > summary {
+  width: fit-content;
+  min-height: 44px;
+  padding: .65rem 0;
+  color: var(--ink);
+  font: 600 .9rem/1.45 Geist, sans-serif;
+  cursor: pointer;
+}
+.truck-view figure { margin: 0; }
+.truck-view .truck-canvas {
+  display: block;
+  width: 100%;
+  height: clamp(11.75rem, 40cqi, 21rem);
+  border: 1px solid var(--border);
+  border-radius: .25rem;
+  background: var(--soft);
+}
+.truck-view figcaption,
+.truck-view .truck-toolbar,
+.truck-view .truck-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.truck-view figcaption {
+  justify-content: space-between;
+  padding: .6rem 0;
+  gap: .45rem 1rem;
+}
+.truck-view .truck-route-name {
+  display: block;
+  font: 600 1rem/1.35 Geist, sans-serif;
+  letter-spacing: -.015em;
+}
+.truck-view .truck-leg, .truck-view .truck-picker {
+  font-size: .83rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.truck-view .truck-leg { font-variant-numeric: tabular-nums; }
+.truck-view .truck-toolbar { gap: .4rem .65rem; }
+.truck-view .truck-picker { gap: .35rem; margin: 0; }
+.truck-view .truck-picker select, .decision-replay .truck-repeat {
+  width: auto;
+  max-width: 100%;
+  min-height: 44px;
+  margin: 0;
+  padding: .35rem .6rem;
+  border: 1px solid var(--border);
+  border-radius: .25rem;
+  color: var(--ink);
+  background: var(--paper);
+  font: 550 .83rem/1.3 Geist, sans-serif;
+}
+.decision-replay .truck-repeat:enabled:hover { background: var(--lime); }
+.decision-replay:has(.truck-view) .replay-controls button { min-height: 44px; }

@@ -19,6 +19,13 @@ function checkTarget(href,from) {
   const content=readFileSync(target,"utf8");
   if (anchor) assert(content.includes('id="'+anchor+'"'),from+" links to missing section "+href);
 }
+test("the Meridian Harbor playback links directly to the fleet truck replay", () => {
+  const href = "./fleetweek.html#truck-replay";
+  const atlas = html("index.html").match(/<section class="atlas-panel"[\s\S]*?<\/section>/)?.[0];
+  assert.ok(atlas, "Missing Harbor atlas");
+  assert.ok(localLinks(atlas).includes(href), "Missing truck replay beside Harbor playback");
+  checkTarget(href, "index.html");
+});
 test("research library reaches each published desk and its linked sections without JavaScript",()=>{
   const source=html("studies.html");
   const links=localLinks(source);
