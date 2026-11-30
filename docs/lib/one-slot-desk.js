@@ -1,3 +1,4 @@
+import { decisionReplay, recordFreightStep } from "./decision-replay.js";
 import { $, num, scrollTable, table, text } from "./freight-view.js";
 import { dataRow } from "./demand-desk.js";
 import { note, pairedDesk, verifyInWorker } from "./paired-desk.js";
@@ -10,6 +11,9 @@ export function mountOneSlotDesk({suite,patterns,world,priceCentsList,decodeCase
   const { picker, reportGroups } = pairedDesk({ suite, patterns, names, compareKeys: ["rl","rlNever","planner"],
     extraSplits: ["validation","retention","archive"] });
   let config, state, historyCalls, weights, release, refs, imported;
+  const journal = decisionReplay("Shift decision replay", "Book or pass on an offer to inspect its ledger.");
+  $("session-heading").parentElement.after(journal.element);
+  let frames = [];
 
   function details(label, ...children) {
     const section = document.createElement("details");
@@ -92,7 +96,9 @@ export function mountOneSlotDesk({suite,patterns,world,priceCentsList,decodeCase
 
   function start(settings, prefix = []) {
     const next = world.create(settings);
-    for (const id of prefix) world.step(next,id);
+    const openingFrames = [];
+    for (const id of prefix) recordFreightStep(world, next, id, openingFrames);
+    frames = openingFrames; journal.show(frames);
     config = settings;
     state = next;
     historyCalls = [...prefix];
@@ -108,7 +114,8 @@ export function mountOneSlotDesk({suite,patterns,world,priceCentsList,decodeCase
   }
   function act(primary) {
     const o = world.observe(state), id = o.phase === "survey" ? (primary ? "buy" : "skip") : (primary ? "accept" : "pass");
-    const next = world.step(state,id);
+    const next = recordFreightStep(world, state, id, frames);
+    journal.show(frames);
     historyCalls.push(id);
     renderDesk();
     if ($("compare").open) compare();
@@ -121,15 +128,15 @@ export function mountOneSlotDesk({suite,patterns,world,priceCentsList,decodeCase
   }
 
   function replay(settings, decide) {
-    const shift = world.create(settings), trace = [];
+    const shift = world.create(settings), trace = [], frames = [];
     while (!world.observe(shift).done) {
       const o = world.observe(shift), decision = decide(o, trace.length);
       trace.push({ phase:o.phase, action:decision, offer:o.offer?.net, slots:o.slots, reading:o.reading });
-      world.step(shift,decision);
+      recordFreightStep(world, shift, decision, frames);
     }
     const score = world.verify(shift);
     if (score.violations.length) throw new Error("The shift ledger did not reconcile.");
-    return { trace, score };
+    return { trace, score, frames };
   }
   function money(value) { return value == null ? "—" : num(value,3); }
   const difference = value => (value > 0 ? "+" : "") + num(value, value && Math.abs(value) < 0.001 ? 6 : 3);
@@ -200,7 +207,9 @@ export function mountOneSlotDesk({suite,patterns,world,priceCentsList,decodeCase
       });
       more.append(grid(["Policy","Call","Freight","Fee","Net"],"Replayed credits for all public reference policies",rows));
     });
-    $("comparison").replaceChildren(text("h3",p.label),note("The fresh survey sampled " + reading + " high outcomes out of six. The full-shift policies below each chose their own opening from wave one. A policy that skipped the survey played the remaining offers with its public history."),
+    const policyReplay = decisionReplay("Dispatcher decision replay");
+    policyReplay.showPaths(candidates.map(([,label,run]) => [label, run.frames]), 0, 5);
+    $("comparison").replaceChildren(policyReplay.element, text("h3",p.label),note("The fresh survey sampled " + reading + " high outcomes out of six. The full-shift policies below each chose their own opening from wave one. A policy that skipped the survey played the remaining offers with its public history."),
       grid(["Dispatcher","Survey","Reading","Freight","Fee","Net"],"Freight contribution and survey fees",scores),
       text("h3","Buy or skip on your opening"),note("Both dispatchers inherit your first five calls. Each buy estimate includes the posted fee. A dash means that dispatcher always skips at this capacity."),
       note("The two replay columns show the remaining net credits when that dispatcher is forced to buy or skip on this tape."),
@@ -340,12 +349,14 @@ export function mountOneSlotDesk({suite,patterns,world,priceCentsList,decodeCase
           title = market + " · " + findings[example.reason];
           guardNotes.push(note("With the same reading and fee, the previous freight rule booked " + describe(example.unguardedWave) + ". The guard changed freight earnings by " + difference(gain/100) + " credits."));
         }
+        const branchReplay = decisionReplay("Replay the booking paths");
+        branchReplay.showPaths(controls.map((run,i) => [labels[i],run.frames]), example.bought ? 0 : 1, 5);
         const outcomes = controls.map(({score,trace},i) => [labels[i],score.reading == null ? "—" : score.reading + " / 6",
           describe(waveChosen(trace)),money(score.gross),money(score.feePaid),money(score.net)]);
         const actionRows = buy.trace.slice(6).map((step,i) => [i+6,step.offer,...controls.map(branch=>calls[branch.trace[6+i].action])]);
         block.append(text("h3",title),
           note("Seed " + seed + " · " + patterns[family].label + " · survey " + priceLabel(priceCents) + " credits. " + (example.bought ? "The agent chose to buy. " : "The agent skipped. A forced purchase shows the alternative. ") + netText),
-          ...guardNotes,
+          ...guardNotes, branchReplay.element,
           grid(["Branch","Reading","Final load","Freight","Fee","Net"],"Paired continuations on seed " + seed,outcomes),
           details("Inspect all three signed offers",grid(["Wave","Offer",...labels],"Freight decisions on seed " + seed,actionRows)),
           link("Play this one-slot opening →", settings, opening, "session"));
@@ -354,9 +365,11 @@ export function mountOneSlotDesk({suite,patterns,world,priceCentsList,decodeCase
       }
       const rows = branches.map(({score,trace})=>[calls[trace[5].action],score.reading == null ? "—" : score.reading + " / 6",
         trace.slice(6).map((x,i)=>calls[x.action]+" "+(i+6)).join(" · "),money(score.gross),money(score.feePaid),money(score.net)]);
+      const branchReplay = decisionReplay("Replay the survey paths");
+      branchReplay.showPaths(branches.map((run,i) => [i ? "Skip" : "Buy",run.frames]), decision.action === "skip" ? 1 : 0, 5);
       block.append(text("h3",delta > 0 ? "When buying pays off" : "When buying costs credits"),
         note("Seed " + seed + " · " + patterns[family].label + " · price " + priceLabel(priceCents) + ". The agent chose to " + decision.action + ". Buying changed its net earnings by " + difference(delta) + " credits on this tape."),
-        details("Reveal the reading and booking decisions",grid(["Call","Reading","Last three offers","Freight","Fee","Net"],"Matched buy and skip continuations on seed " + seed,rows)),
+        branchReplay.element, details("Reveal the reading and booking decisions",grid(["Call","Reading","Last three offers","Freight","Fee","Net"],"Matched buy and skip continuations on seed " + seed,rows)),
         link("Play this one-slot opening →",settings,opening,"session"));
       items.push(block);
     }

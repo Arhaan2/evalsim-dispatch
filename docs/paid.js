@@ -1,3 +1,4 @@
+import { decisionReplay, recordFreightStep } from "./lib/decision-replay.js";
 import { $, num, scrollTable, signed, table, text } from "./lib/freight-view.js";
 import { dataRow } from "./lib/demand-desk.js";
 import { interval, note, pairedDesk, verifyInWorker } from "./lib/paired-desk.js";
@@ -13,6 +14,10 @@ const initialPrefix = ["pass", "pass", "accept", "pass", "pass"];
 const { picker, reportGroups } = pairedDesk({ suite: PAID_SUITE, patterns: PAID_PATTERNS, names, compareKeys: ["rl","planner"],
   extraSplits: ["validation","retention","archive","surveyArchive"] });
 let config, state, historyCalls, weights, release, refs, imported;
+const world = {observe:observePaid, step:stepPaid, verify:verifyPaid};
+const journal = decisionReplay("Shift decision replay", "Book or pass on an offer to inspect its ledger.");
+$("session-heading").parentElement.after(journal.element);
+let frames = [];
 
 function details(label, ...children) {
   const section = document.createElement("details");
@@ -88,7 +93,9 @@ function renderDesk() {
 
 function start(settings, prefix = []) {
   const next = createPaid(settings);
-  for (const id of prefix) stepPaid(next,id);
+  const openingFrames = [];
+  for (const id of prefix) recordFreightStep(world, next, id, openingFrames);
+  frames = openingFrames; journal.show(frames);
   config = settings;
   state = next;
   historyCalls = [...prefix];
@@ -102,7 +109,8 @@ function start(settings, prefix = []) {
 }
 function act(primary) {
   const o = observePaid(state), id = o.phase === "survey" ? (primary ? "buy" : "skip") : (primary ? "accept" : "pass");
-  const next = stepPaid(state,id);
+  const next = recordFreightStep(world, state, id, frames);
+  journal.show(frames);
   historyCalls.push(id);
   renderDesk();
   if ($("compare").open) compare();
@@ -115,15 +123,15 @@ function act(primary) {
 }
 
 function replay(settings, decide, fee = 1) {
-  const shift = createPaid({...settings,fee}), trace = [];
+  const shift = createPaid({...settings,fee}), trace = [], frames = [];
   while (!observePaid(shift).done) {
     const o = observePaid(shift), decision = decide(o, trace.length);
     trace.push({ phase:o.phase, action:decision, offer:o.offer?.net, slots:o.slots, reading:o.reading });
-    stepPaid(shift,decision);
+    recordFreightStep(world, shift, decision, frames);
   }
   const score = verifyPaid(shift);
   if (score.violations.length) throw new Error("The shift ledger did not reconcile.");
-  return { trace, score };
+  return { trace, score, frames };
 }
 function money(value) { return num(value,2); }
 function renderAdvice() {
@@ -174,7 +182,9 @@ function compare() {
     });
     more.append(grid(["Policy","Call","Freight","Fee","Net"],"Replayed credits for all fifteen reference policies",rows));
   });
-  $("comparison").replaceChildren(text("h3",p.label),note("The fresh survey sampled " + reading + " high outcomes out of six. Each policy started with two slots. A policy that skipped the survey played the remaining offers with its public history."),
+  const agentReplay = decisionReplay("Dispatcher decision replay");
+  agentReplay.showPaths(candidates.map(([,label,run]) => [label,run.frames]), 0, 5);
+  $("comparison").replaceChildren(agentReplay.element, text("h3",p.label),note("The fresh survey sampled " + reading + " high outcomes out of six. Each policy started with two slots. A policy that skipped the survey played the remaining offers with its public history."),
     grid(["Dispatcher","Survey","Reading","Freight","Fee","Net"],"Freight contribution and survey fees",scores),
     text("h3","Value before the survey"),note("Each dispatcher estimates its remaining earnings just before the sixth offer. The buy estimate includes the one-credit fee."),
     note("The two replay columns show the remaining net credits when that dispatcher is forced to buy or skip on this tape."),
