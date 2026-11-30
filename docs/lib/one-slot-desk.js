@@ -1,4 +1,4 @@
-import { decisionReplay, recordFreightStep } from "./decision-replay.js";
+import { decisionReplay, recordFreightStep, settleReplayLink } from "./decision-replay.js";
 import { $, num, scrollTable, table, text } from "./freight-view.js";
 import { dataRow } from "./demand-desk.js";
 import { note, pairedDesk, verifyInWorker } from "./paired-desk.js";
@@ -464,7 +464,7 @@ export function mountOneSlotDesk({suite,patterns,world,priceCentsList,decodeCase
     $("report-file").onchange = event => upload(event.target.files[0]);
     $("session").hidden = false;
     if (hash === "#compare" && historyCalls.length > 5) $("compare").open = true;
-    loadStudy();
+    settleReplayLink(loadStudy());
   }
   init();
 }

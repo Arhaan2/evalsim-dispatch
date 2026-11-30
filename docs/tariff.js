@@ -1,4 +1,4 @@
-import { decisionReplay, recordFreightStep } from "./lib/decision-replay.js";
+import { decisionReplay, recordFreightStep, settleReplayLink } from "./lib/decision-replay.js";
 import { $, num, scrollTable, signed, table, text } from "./lib/freight-view.js";
 import { dataRow } from "./lib/demand-desk.js";
 import { interval, note, pairedDesk, verifyInWorker } from "./lib/paired-desk.js";
@@ -396,6 +396,6 @@ function init() {
   $("report-file").onchange = event => upload(event.target.files[0]);
   $("session").hidden = false;
   if (hash === "#compare") $("compare").open = true;
-  loadStudy();
+  settleReplayLink(loadStudy());
 }
 init();

@@ -1,4 +1,4 @@
-import { decisionReplay, recordFreightStep } from "./lib/decision-replay.js";
+import { decisionReplay, recordFreightStep, settleReplayLink } from "./lib/decision-replay.js";
 import {
   createReserve, observeReserve, pointPlanner, RESERVE_FAMILIES, stepReserve, stochasticPlanner, verifyReserve,
 } from "./lib/reserve.js";
@@ -284,7 +284,7 @@ function init() {
   }
   window.addEventListener("hashchange", revealComparison);
   revealComparison();
-  loadResults();
+  settleReplayLink(loadResults());
 }
 
 try { init(); }

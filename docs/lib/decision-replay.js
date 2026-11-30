@@ -84,3 +84,33 @@ export function recordFreightStep(world, state, action, frames) {
     ok});
   return after;
 }
+
+// A linked desk is initially hidden while its saved actions are restored. The
+// published study above it can grow again when the evidence and local font load.
+export async function settleReplayLink(loading) {
+  const hash = location.hash;
+  if (hash !== "#session" && hash !== "#compare") return;
+  if (performance.getEntriesByType("navigation")[0]?.type === "back_forward") return;
+  const target = document.getElementById(hash.slice(1));
+  if (!target?.getClientRects().length) return;
+  const controls = new AbortController();
+  const cancel = () => controls.abort();
+  for (const event of ["pointerdown", "touchstart", "wheel", "keydown", "hashchange", "pagehide"]) {
+    window.addEventListener(event, cancel, {once:true, passive:true, signal:controls.signal});
+  }
+  function align() {
+    if (!controls.signal.aborted && location.hash === hash && target.getClientRects().length) {
+      target.scrollIntoView({block:"start", behavior:"instant"});
+    }
+  }
+  try {
+    align();
+    await loading;
+    align();
+    await document.fonts.ready;
+    await new Promise(requestAnimationFrame);
+    align();
+  } finally {
+    controls.abort();
+  }
+}

@@ -1,4 +1,4 @@
-import { decisionReplay, recordFreightStep } from "./decision-replay.js";
+import { decisionReplay, recordFreightStep, settleReplayLink } from "./decision-replay.js";
 import { $, cell, num, renderOffer, scrollTable, shiftUrl, signed, table, text } from "./freight-view.js";
 
 export function dataRow(body, values) {
@@ -284,7 +284,7 @@ export function mountDemandDesk({ suite, patterns, world, names, policies, check
     }
     window.addEventListener("hashchange", reveal);
     reveal();
-    loadEvidence();
+    settleReplayLink(loadEvidence());
   }
 
   try { init(); }
