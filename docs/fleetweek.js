@@ -1,5 +1,6 @@
 import { decisionReplay, settleReplayLink } from "./lib/decision-replay.js";
 import { fleetEvidence } from "./lib/fleet-replay.js";
+import { practiceWeek, replayCursor } from "./lib/fleet-replay-link.js";
 import {createFleetWeek, runFleetWeek, FLEET_DEPOTS, FLEET_FAMILIES} from "./lib/fleetweek.js";
 import {fleetReferences} from "./lib/fleetweek-benchmark.js";
 import {FLEET_SPLITS} from "./lib/fleetweek-study.js";
@@ -61,11 +62,15 @@ function showJournal(steps, source, position, options) {
   replayLink.textContent = showingPolicy ? "Return to the dispatch desk" : "Follow the trained dispatcher in 3D";
   replayLink.hash = showingPolicy ? "play" : "truck-replay";
 }
-function showTrainedReplay() {
+function showTrainedReplay(params = new URLSearchParams()) {
   if (!world) return;
   showingPolicy = true;
   const {trace} = runFleetWeek(config, refs.rl);
-  showJournal(trace.map(recordFrame), "trained", 0, {playLeg:true});
+  const cursor = replayCursor(params, trace.length);
+  showJournal(trace.map(recordFrame), "trained", cursor.step - 1, {
+    playLeg:!params.has("step"),
+    truckId:params.has("truck") ? "truck-" + cursor.truck : undefined
+  });
 }
 addEventListener("hashchange", () => {
   if (location.hash === "#truck-replay") showTrainedReplay();
@@ -167,7 +172,7 @@ async function start() {
   refs = fleetReferences(await json("./data/fleetweek/model-" + release.primarySeed + ".json"));
   const q = new URLSearchParams(location.search), family=q.get("family"), seed=q.get("seed");
   const valid = Object.values(FLEET_FAMILIES).flat().includes(family) && /^\d{1,10}$/.test(seed) && Number(seed)<=0xffffffff;
-  reset(valid ? {family,seed:Number(seed)} : {family:FLEET_FAMILIES.validation[0],seed:20261125});
+  reset(valid ? {family,seed:Number(seed)} : practiceWeek);
   if (valid && q.get("mode") === "compare") {
     comparison = true;
     deskSource = "trained";
@@ -180,7 +185,7 @@ async function start() {
   byId("week-controls").hidden = false;
   byId("report").disabled = false;
   byId("fleet-replay-choice").hidden = false;
-  if (location.hash === "#truck-replay") showTrainedReplay();
+  if (location.hash === "#truck-replay") showTrainedReplay(valid ? q : undefined);
 }
 byId("report").disabled = true;
 const loading = start().catch(e => {byId("desk-loading").textContent=e.message;});

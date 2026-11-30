@@ -1,4 +1,8 @@
 import {readFile, writeFile} from "node:fs/promises";
+import {runFleetWeek} from "../../docs/lib/fleetweek.js";
+import {makeFleetPolicy} from "../../docs/lib/fleetweek-policy.js";
+import {fleetEvidence, FLEET_ROUTE_NETWORK} from "../../docs/lib/fleet-replay.js";
+import {practiceWeek} from "../../docs/lib/fleet-replay-link.js";
 const root = new URL("../../docs/",import.meta.url);
 const data = JSON.parse(await readFile(new URL("data/fleetweek/results.json",root),"utf8"));
 const test = data.splits.test, all = test.summary.all, policies = all.policies, delta = all.comparisons.planner;
@@ -45,3 +49,16 @@ async function update(path,marker,body) {
 }
 await update("fleetweek.html","fleet-results",results);
 await update("studies.html","fleet-feature",feature);
+
+// Ship just the three checked decisions in the embed, so visiting the company
+// page never requires downloading model weights or the rest of the study.
+const weights = JSON.parse(await readFile(new URL("data/fleetweek/model-" + data.primarySeed + ".json", root), "utf8"));
+const opening = runFleetWeek(practiceWeek, makeFleetPolicy(weights)).trace.slice(0, 3);
+const frames = opening.map(record => {
+  const {when, decision, check, ok, route} = fleetEvidence(record);
+  return {when, decision, check, ok, before:record.ledger.net - record.action.net,
+    net:record.ledger.net, trucks:route.trucks};
+});
+const excerpt = JSON.stringify({week:practiceWeek, network:FLEET_ROUTE_NETWORK, frames}).replaceAll("<", "\\u003c");
+await update("fleet-preview.html", "fleet-preview-data",
+  '<script type="application/json" id="fleet-preview-data">' + excerpt + '</script>');

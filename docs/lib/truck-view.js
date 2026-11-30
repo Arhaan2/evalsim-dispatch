@@ -12,10 +12,11 @@ export function travelBetween(previous, current, direction) {
   return {from:leg.from, to:leg.to, loaded:leg.loaded, start:forward ? 0 : 1, end:forward ? 1 : 0};
 }
 
-export function createTruckView(network) {
-  const element = document.createElement("details");
+export function createTruckView(network, {collapsible = true, onSelect} = {}) {
+  const element = document.createElement(collapsible ? "details" : "div");
   element.className = "truck-view";
-  element.open = true;
+  if (collapsible) element.open = true;
+  const isOpen = () => !collapsible || element.open;
   const summary = text("summary", "3D truck replay");
   const picker = text("label", "Follow ");
   picker.className = "truck-picker";
@@ -42,11 +43,13 @@ export function createTruckView(network) {
   status.append(routeName, leg);
   caption.append(status, tools);
   figure.append(canvas, caption);
-  element.append(summary, figure);
+  if (collapsible) element.append(summary);
+  element.append(figure);
 
   const names = new Map(network.nodes.map(node => [node.id, node.name]));
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   let scene, pending, entryObserver, playOnEntry = false, disposed = false, failed = false;
+  let entryFrame = 0;
   let trucks = [], truck;
   function updateControls() {
     repeat.disabled = !scene || reduced.matches || !truck || truck.from === truck.to;
@@ -54,6 +57,8 @@ export function createTruckView(network) {
   }
   function cancelEntry() {
     playOnEntry = false;
+    cancelAnimationFrame(entryFrame);
+    entryFrame = 0;
     entryObserver?.disconnect();
     entryObserver = null;
   }
@@ -66,13 +71,19 @@ export function createTruckView(network) {
   }
   function playWhenVisible() {
     if (!playOnEntry || entryObserver || !window.IntersectionObserver) return;
-    entryObserver = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting && entry.intersectionRatio >= .35) playLeg();
+    const observer = new IntersectionObserver(entries => {
+      if (entryObserver !== observer) return;
+      const entry = entries.at(-1);
+      cancelAnimationFrame(entryFrame);
+      // Let the renderer receive its visibility notification before starting.
+      // Both observers can fire together when a preloaded iframe scrolls in.
+      if (entry.isIntersecting && entry.intersectionRatio >= .35) entryFrame = requestAnimationFrame(playLeg);
     }, {threshold:.35});
+    entryObserver = observer;
     entryObserver.observe(canvas);
   }
   function renderScene(travel) {
-    if (!truck || !element.open || disposed || failed) return;
+    if (!truck || !isOpen() || disposed || failed) return;
     if (scene) {
       scene.show(truck, {travel});
       playWhenVisible();
@@ -80,7 +91,7 @@ export function createTruckView(network) {
     }
     if (pending) return;
     pending = import("./truck-scene.js").then(({createTruckScene}) => {
-      if (disposed || !element.open) return;
+      if (disposed || !isOpen()) return;
       scene = createTruckScene(canvas, network);
       if (!scene) throw Error("Canvas unavailable");
       scene.show(truck);
@@ -96,7 +107,7 @@ export function createTruckView(network) {
     cancelEntry();
     const previous = truck;
     truck = trucks.find(item => item.id === select.value) ?? trucks[0];
-    playOnEntry = opening && element.open && !reduced.matches && truck.from !== truck.to;
+    playOnEntry = opening && isOpen() && !reduced.matches && truck.from !== truck.to;
     select.value = truck.id;
     const origin = names.get(truck.from), destination = names.get(truck.to);
     routeName.textContent = truck.from === truck.to ? "At " + destination : origin + " → " + destination;
@@ -105,7 +116,10 @@ export function createTruckView(network) {
     updateControls();
     renderScene(travelBetween(previous, truck, direction));
   }
-  select.onchange = () => updateTruck();
+  select.onchange = () => {
+    updateTruck();
+    onSelect?.(truck.id);
+  };
   repeat.onclick = playLeg;
   element.ontoggle = () => {
     if (element.open) {
@@ -122,12 +136,13 @@ export function createTruckView(network) {
     updateControls();
   }
   reduced.addEventListener("change", onMotionChange);
-  function show(nextTrucks, direction, opening) {
+  function show(nextTrucks, direction, opening, truckId) {
     const selection = select.value;
     if (nextTrucks.length !== trucks.length || nextTrucks.some((t, i) => t.id !== trucks[i].id || t.label !== trucks[i].label)) {
       select.replaceChildren(...nextTrucks.map(t => new Option(t.label, t.id)));
       if (nextTrucks.some(t => t.id === selection)) select.value = selection;
     }
+    if (truckId && nextTrucks.some(t => t.id === truckId)) select.value = truckId;
     trucks = nextTrucks;
     updateTruck(direction, opening);
   }
