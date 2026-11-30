@@ -2,6 +2,8 @@
 
 Two trucks start Monday at Harbor and Inland. Each half-day you get a signed contract, two optional loads, the Monday forecast for all ten rounds, and the history of realized freight hubs and loads. Assign both trucks. An empty move or a booked load changes where that truck starts the next round, including overnight. The week closes after Friday afternoon with no terminal bonus. [Play the lab](https://arhaan2.github.io/evalsim-dispatch/fleetweek.html) · [Study library](https://arhaan2.github.io/evalsim-dispatch/studies.html)
 
+The [3D truck replay](https://arhaan2.github.io/evalsim-dispatch/fleetweek.html#truck-replay) opens on Monday morning. Choose either truck, then step forward or backward through the ten dispatches. Each leg shows its recorded depots, load status and simulator mileage alongside the checked ledger. The roads and depot buildings are schematic.
+
 ## Run locally
 
 Node 22 or later runs the lab and its JavaScript starter with no package installation. To use the second example, supply a local Python 3 interpreter. Both starters use only their language’s standard library.

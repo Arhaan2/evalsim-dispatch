@@ -1,4 +1,4 @@
-import { decisionReplay } from "./lib/decision-replay.js";
+import { decisionReplay, settleReplayLink } from "./lib/decision-replay.js";
 import { fleetEvidence } from "./lib/fleet-replay.js";
 import {createFleetWeek, runFleetWeek, FLEET_DEPOTS, FLEET_FAMILIES} from "./lib/fleetweek.js";
 import {fleetReferences} from "./lib/fleetweek-benchmark.js";
@@ -11,8 +11,12 @@ const round = epoch => days[Math.floor(epoch/2)] + (epoch%2 ? " afternoon" : " m
 const load = code => ({C:"Contract",S0:"Spot A",S1:"Spot B"})[code];
 let world, config, refs, release, submitted, verifier;
 const journey = [], frames = [];
-const journal = decisionReplay("Dispatch decision replay", "Dispatch the trucks to inspect their moves and travel costs.");
-byId("play").querySelector(".desk-top").after(journal.element);
+const journal = decisionReplay("Your dispatch replay", "Dispatch the trucks to inspect their moves and travel costs.");
+byId("truck-replay").append(journal.element);
+const replayHeading = journal.element.querySelector("h3");
+const replayLink = byId("fleet-replay-link");
+const replayTitles = {manual:"Your dispatch replay", trained:"Trained dispatcher replay", report:"Verified report replay"};
+let deskSource = "manual", showingPolicy = false;
 let comparison = false;
 const tables = (target, rows) => {
   byId(target).replaceChildren(...rows.map(cells => {
@@ -45,8 +49,45 @@ function preview() {
   byId("preview").textContent = "This round earns " + num(a.net) + " net credits. " +
     (a.served ? "Contract covered." : "Includes a 34-credit missed-contract penalty.");
 }
-function render() {
-  journal.show(frames);
+function recordFrame(record) {
+  const frame = fleetEvidence(record);
+  return {...frame, when:frame.when + " · Week seed " + config.seed};
+}
+function showJournal(steps, source, position, options) {
+  const title = replayTitles[source];
+  replayHeading.textContent = title;
+  journal.element.setAttribute("aria-label", title);
+  journal.show(steps, position, options);
+  replayLink.textContent = showingPolicy ? "Return to the dispatch desk" : "Follow the trained dispatcher in 3D";
+  replayLink.hash = showingPolicy ? "play" : "truck-replay";
+}
+function showTrainedReplay() {
+  if (!world) return;
+  showingPolicy = true;
+  const {trace} = runFleetWeek(config, refs.rl);
+  showJournal(trace.map(recordFrame), "trained", 0, {playLeg:true});
+}
+addEventListener("hashchange", () => {
+  if (location.hash === "#truck-replay") showTrainedReplay();
+  else if (showingPolicy) {
+    showingPolicy = false;
+    showJournal(frames, deskSource);
+  }
+});
+replayLink.addEventListener("click", event => {
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  if (location.hash === "#truck-replay" && !showingPolicy) {
+    event.preventDefault();
+    showTrainedReplay();
+    byId("truck-replay").focus({preventScroll:true});
+    byId("truck-replay").scrollIntoView({block:"start"});
+  }
+});
+function render(keepTrainedReplay = false) {
+  if (!keepTrainedReplay) {
+    showingPolicy = false;
+    showJournal(frames, deskSource);
+  }
   const ledger = world.ledger;
   byId("week-balance").textContent = num(ledger.net) + " net credits · " + (ledger.contracts ?
     ledger.served + " of " + ledger.contracts + " contracts served" : "10 contracts due this week");
@@ -77,28 +118,28 @@ function render() {
   byId("second").replaceChildren();
   updateSecond();
 }
-function reset(next) {
+function reset(next, keepTrainedReplay = false) {
   comparison = false;
+  deskSource = "manual";
   byId("paired").hidden = true;
   config = next;
   world = createFleetWeek(config);
   journey.length = 0;
   frames.length = 0;
-  journal.show(frames);
   byId("confirmation").textContent = "";
   byId("log").open = false;
   const url = new URL(location.href);
   url.search = new URLSearchParams({family:config.family,seed:String(config.seed)}).toString();
   url.hash = "play";
   byId("share").href = url.href;
-  render();
+  render(keepTrainedReplay);
 }
 function dispatch(id) {
   const obs = world.observe(), {action,ledger} = world.step(id);
   const line = round(obs.epoch) + " · " + action.moves.map((code,i)=>"Truck "+(i+1)+": "+moveLabel(code,obs)).join("; ") +
     ". Round net " + num(action.net) + "; week net " + num(ledger.net) + ".";
   journey.push(line);
-  frames.push(fleetEvidence({observation:obs, action, ledger}));
+  frames.push(recordFrame({observation:obs, action, ledger}));
 }
 byId("actions").onsubmit = e => {
   e.preventDefault();
@@ -129,6 +170,7 @@ async function start() {
   reset(valid ? {family,seed:Number(seed)} : {family:FLEET_FAMILIES.validation[0],seed:20261125});
   if (valid && q.get("mode") === "compare") {
     comparison = true;
+    deskSource = "trained";
     for (const id of runFleetWeek(config,refs.rl).actions) dispatch(id);
     render();
     byId("confirmation").textContent = "Both dispatchers saw the same offers. Restart to play this week yourself.";
@@ -137,15 +179,19 @@ async function start() {
   byId("desk-loading").hidden = true;
   byId("week-controls").hidden = false;
   byId("report").disabled = false;
+  byId("fleet-replay-choice").hidden = false;
+  if (location.hash === "#truck-replay") showTrainedReplay();
 }
 byId("report").disabled = true;
-start().catch(e => {byId("desk-loading").textContent=e.message;});
+const loading = start().catch(e => {byId("desk-loading").textContent=e.message;});
+settleReplayLink(loading, ["#truck-replay"]);
 let generation = 0;
 byId("report").onchange = async e => {
   const run = ++generation, file=e.target.files[0];
   verifier?.terminate(); verifier=null; submitted=null;
   byId("checked").hidden = true;
   byId("verification").textContent = "";
+  if (deskSource === "report") reset(config, showingPolicy);
   if (!file) return;
   try {
     if (file.size > 12*1024*1024) throw Error("Report exceeds 12 MB.");
@@ -179,6 +225,7 @@ byId("replay").onclick = () => {
   const input=byId("case-number"), row=submitted?.cases[input.valueAsNumber-1];
   if (!row || !input.reportValidity()) return;
   reset({family:row.family,seed:row.seed});
+  deskSource = "report";
   for (const id of row.actions) dispatch(id);
   render(); byId("log").open=true; byId("round").focus();
 };

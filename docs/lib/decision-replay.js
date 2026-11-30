@@ -1,4 +1,5 @@
 import { text } from "./freight-view.js";
+import { createTruckView } from "./truck-view.js";
 
 export function decisionReplay(title = "Decision replay", emptyMessage = "") {
   const element = document.createElement("section");
@@ -23,15 +24,31 @@ export function decisionReplay(title = "Decision replay", emptyMessage = "") {
   chooser.append(select);
   element.append(bar, chooser, body);
 
-  let steps = [], index = 0;
-  function render() {
+  let steps = [], index = 0, lastFrame, truckView;
+  function render(playLeg = false) {
     element.hidden = !steps.length && !emptyMessage;
     controls.hidden = !steps.length;
+    const current = steps[index];
+    if (truckView && current?.route?.network !== truckView.network) {
+      truckView.destroy();
+      truckView = null;
+    }
     if (!steps.length) {
+      lastFrame = undefined;
       body.replaceChildren(text("span", emptyMessage));
       return;
     }
-    const current = steps[index];
+    if (current.route && current !== lastFrame) {
+      if (!truckView) {
+        truckView = createTruckView(current.route.network);
+        body.before(truckView.element);
+      }
+      let direction = 0;
+      if (lastFrame && lastFrame === steps[index - 1]) direction = 1;
+      if (lastFrame && lastFrame === steps[index + 1]) direction = -1;
+      truckView.show(current.route.trucks, direction, playLeg);
+    }
+    lastFrame = current;
     count.textContent = (index + 1) + " / " + steps.length;
     previous.disabled = index === 0;
     next.disabled = index === steps.length - 1;
@@ -46,16 +63,19 @@ export function decisionReplay(title = "Decision replay", emptyMessage = "") {
   }
   previous.onclick = () => { if (index > 0) { index--; render(); } };
   next.onclick = () => { if (index + 1 < steps.length) { index++; render(); } };
-  function show(frames, position = frames.length - 1) {
+  function show(frames, position = frames.length - 1, {playLeg = false} = {}) {
     steps = frames;
     index = Math.max(0, Math.min(position, steps.length - 1));
-    render();
+    render(playLeg);
   }
   function showPaths(paths, selected, position) {
     select.replaceChildren(...paths.map(([name], i) => new Option(name, String(i))));
     select.selectedIndex = selected;
     chooser.hidden = paths.length < 2;
-    select.onchange = () => show(paths[select.selectedIndex][1], index);
+    select.onchange = () => {
+      lastFrame = undefined;
+      show(paths[select.selectedIndex][1], index);
+    };
     show(paths[selected][1], position);
   }
   render();
@@ -87,9 +107,9 @@ export function recordFreightStep(world, state, action, frames) {
 
 // A linked desk is initially hidden while its saved actions are restored. The
 // published study above it can grow again when the evidence and local font load.
-export async function settleReplayLink(loading) {
+export async function settleReplayLink(loading, hashes = ["#session", "#compare"]) {
   const hash = location.hash;
-  if (hash !== "#session" && hash !== "#compare") return;
+  if (!hashes.includes(hash)) return;
   if (performance.getEntriesByType("navigation")[0]?.type === "back_forward") return;
   const target = document.getElementById(hash.slice(1));
   if (!target?.getClientRects().length) return;
