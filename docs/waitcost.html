@@ -10,7 +10,6 @@
   <meta property="og:type" content="website">
   <title>When to stop waiting · EvalSim DISPATCH</title>
   <link rel="icon" href="./assets/mark.svg?v=2" type="image/svg+xml">
-  <link rel="preload" href="./assets/geist.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./reserve.css">
   <link rel="stylesheet" href="./closes.css">
@@ -20,19 +19,26 @@
   <link rel="stylesheet" href="./loadchoice.css">
   <noscript><style>#load-status{display:none}</style></noscript>
   <script type="module" src="./waitcost.js"></script>
+  <link rel="stylesheet" href="./dispatch.css">
 </head>
 <body class="reserve closes paid tariff lastslot loadchoice">
 <a class="skip" href="#desk">Skip to study</a>
+<header class="lab-bar">
+  <div class="lab-identity">
+    <a class="brand" href="https://arhaan2.github.io/evalsim-site/" aria-label="EvalSim home"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><span>EvalSim<span class="brand-period" aria-hidden="true">.</span></span></a>
+    <a class="brand-lab" href="./">DISPATCH</a>
+  </div>
+  <nav aria-label="Project links">
+    <a href="./studies.html">Studies</a>
+    <a href="https://github.com/Arhaan2/evalsim-dispatch">GitHub</a>
+    <a class="all-labs" href="https://arhaan2.github.io/evalsim-site/#rl-environments">All labs <span aria-hidden="true">↗</span></a>
+  </nav>
+</header>
 <div class="shell">
-  <aside class="sidebar">
-    <div class="brand-row"><a class="brand" href="./" aria-label="EvalSim DISPATCH home"><img src="./assets/mark.svg?v=2" width="28" height="28" alt=""><span>EvalSim<span class="brand-period" aria-hidden="true">.</span></span></a><span class="product">Dispatch</span></div>
-    <nav class="primary-nav" aria-label="Workspace"><a href="./studies.html">Study library</a><a href="./waitcost.html" class="current" aria-current="page">When to stop waiting</a><a href="./loadchoice.html">Previous load-choice study</a><a href="./index.html">DISPATCH simulator</a></nav>
-    <nav class="resource-nav" aria-label="Project"><a href="https://github.com/Arhaan2/evalsim-dispatch/blob/waitcost-v1.0.0/WAITCOST.md">Benchmark guide ↗</a><a href="https://arhaan2.github.io/evalsim-site/#contact">Contact EvalSim ↗</a></nav>
-  </aside>
   <main id="desk">
-    <header class="page-heading"><h1>When to stop waiting</h1>
+    <header class="page-heading study-intro"><h1>When to stop waiting</h1>
       <p>A survey can persuade a dispatcher to pass a paying offer. With one slot left, can it learn when waiting for the next load costs more than booking now?</p>
-      <nav class="section-links" aria-label="In this study"><a href="#benchmark">Results</a><a href="#load-decisions">Costly waits</a><a href="#slot-example">Paired replays</a><a href="#methods">Methods</a><a href="#session">Play a shift</a><a href="#own-agent">Test your agent</a></nav>
+      <nav class="study-jumps" aria-label="In this study"><a href="#benchmark">Results</a><a href="#load-decisions">Costly waits</a><a href="#slot-example">Paired replays</a><a href="#methods">Methods</a><a href="#session">Play a shift</a><a href="#own-agent">Test your agent</a></nav>
     </header>
     <section id="benchmark" class="lab-section" aria-labelledby="score-title"><h2 id="score-title">Earnings after fees</h2>
       <p class="description">Each dispatcher starts at wave one. On fresh cold reversals, compare the agent with always skipping and the fee-aware planner. On fresh hot drops, test whether the previous win over the planner holds.</p>
@@ -112,6 +118,9 @@ node tools/reserve.mjs --verify test.json</code></pre>
       <div class="section-links"><a href="https://github.com/Arhaan2/evalsim-dispatch/blob/waitcost-v1.0.0/WAITCOST.md">Benchmark guide ↗</a><a href="https://github.com/Arhaan2/evalsim-dispatch/blob/waitcost-v1.0.0/examples/lastslot-agent.mjs">JavaScript starter ↗</a><a href="https://github.com/Arhaan2/evalsim-dispatch/blob/waitcost-v1.0.0/examples/lastslot_agent.py">Python starter ↗</a><a href="https://arhaan2.github.io/evalsim-site/#contact">Discuss your workflow ↗</a></div>
       <div id="upload" hidden><label for="report-file"><strong>Verify your report</strong></label><p class="description" id="upload-help">Choose a validation, test, retention or archive report. Your browser replays the decisions locally and checks the charges against the published bank.</p><input type="file" id="report-file" accept=".json,application/json" aria-describedby="upload-help"><p id="report-status" role="status"></p><div id="report-result"></div></div>
     </section>
+    <nav class="related-studies" aria-label="Related studies and resources">
+      <a href="./loadchoice.html">Previous load-choice study</a><a href="./index.html">DISPATCH simulator</a><a href="https://github.com/Arhaan2/evalsim-dispatch/blob/waitcost-v1.0.0/WAITCOST.md">Benchmark guide ↗</a>
+    </nav>
     <footer><a href="./studies.html">Return to the study library</a><a href="https://arhaan2.github.io/evalsim-site/#contact">Contact EvalSim ↗</a></footer>
   </main>
 </div>

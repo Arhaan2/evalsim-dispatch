@@ -6,20 +6,36 @@
   <meta name="description" content="Explore EvalSim DISPATCH reinforcement learning studies by question. Compare measured results, replay decisions and benchmark an agent on public shifts.">
   <title>Research studies · EvalSim DISPATCH</title>
   <link rel="icon" href="./assets/mark.svg?v=2" type="image/svg+xml">
-  <link rel="preload" href="./assets/geist.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./studies.css">
+  <link rel="stylesheet" href="./dispatch.css">
 </head>
 <body class="library">
 <a class="skip" href="#studies">Skip to studies</a>
-<header class="library-bar">
-  <a class="brand" href="./index.html" aria-label="EvalSim DISPATCH home"><img src="./assets/mark.svg?v=2" width="28" height="28" alt=""><span>EvalSim<span class="brand-period">.</span></span><span class="product">Dispatch</span></a>
-  <nav aria-label="Research"><a aria-current="page" href="./studies.html">Studies</a><a href="./index.html">Simulator</a><a href="https://arhaan2.github.io/evalsim-site/#contact">Contact EvalSim</a></nav>
+<header class="lab-bar">
+  <div class="lab-identity">
+    <a class="brand" href="https://arhaan2.github.io/evalsim-site/" aria-label="EvalSim home"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><span>EvalSim<span class="brand-period" aria-hidden="true">.</span></span></a>
+    <a class="brand-lab" href="./">DISPATCH</a>
+  </div>
+  <nav aria-label="Project links">
+    <a href="./studies.html" aria-current="page">Studies</a>
+    <a href="https://github.com/Arhaan2/evalsim-dispatch">GitHub</a>
+    <a class="all-labs" href="https://arhaan2.github.io/evalsim-site/#rl-environments">All labs <span aria-hidden="true">↗</span></a>
+  </nav>
 </header>
 <main id="studies">
-  <header class="library-title">
-    <h1>DISPATCH studies</h1>
-    <p>How does a trained dispatcher compare with a planner when freight, forecasts and capacity change? Follow a question from its first experiment to the latest evidence.</p>
-    <nav class="topic-nav" aria-label="Browse by research question"><a href="#forecastdefault">Forecast overrides ↓</a><a href="#vetosave">Restore a Friday veto ↓</a><a href="#vetokeep">Keep or reverse a veto ↓</a><a href="#vetoguard">Friday veto guard ↓</a><a href="#fridayservice">Friday service targets ↓</a><a href="#reopenswitch">Reopened depots ↓</a><a href="#fridayreturn">Friday morning dispatch ↓</a><a href="#fridayguard">Friday protection ↓</a><a href="#preposition">Friday deliveries ↓</a><a href="#addguard">Fit 73’s extra moves ↓</a><a href="#switchcost">Costly switches ↓</a><a href="#moverecall">Missed moves ↓</a><a href="#longmove">Profitable long moves ↓</a><a href="#shortdefault">Short-trained default ↓</a><a href="#longrepair">Longer repairs ↓</a><a href="#closure">Depot closures ↓</a><a href="#loss">Loss prediction ↓</a><a href="#uncertainty">Uncertain moves ↓</a><a href="#override">Planner overrides ↓</a><a href="#overnight">Overnight moves ↓</a><a href="#fleet">Fleet positioning ↓</a><a href="#information">Survey decisions ↓</a><a href="#demand">Changing demand ↓</a><a href="#operations">Dispatch planning ↓</a></nav>
+  <header class="library-title study-intro">
+    <h1>Dispatch studies</h1>
+    <p>Compare learned policies with planners, replay a freight decision or test your agent on the same public shifts.</p>
+    <div class="study-tools">
+      <div role="search" hidden>
+        <label for="filter">Find a study</label>
+        <input type="search" id="filter" placeholder="Search by keyword" autocomplete="off">
+        <output for="filter" id="matches" aria-live="polite"></output>
+      </div>
+      <details><summary>Browse by topic</summary>
+        <nav class="topic-nav" aria-label="Browse by research question"><a href="#forecastdefault">Forecast overrides ↓</a><a href="#vetosave">Restore a Friday veto ↓</a><a href="#vetokeep">Keep or reverse a veto ↓</a><a href="#vetoguard">Friday veto guard ↓</a><a href="#fridayservice">Friday service targets ↓</a><a href="#reopenswitch">Reopened depots ↓</a><a href="#fridayreturn">Friday morning dispatch ↓</a><a href="#fridayguard">Friday protection ↓</a><a href="#preposition">Friday deliveries ↓</a><a href="#addguard">Fit 73’s extra moves ↓</a><a href="#switchcost">Costly switches ↓</a><a href="#moverecall">Missed moves ↓</a><a href="#longmove">Profitable long moves ↓</a><a href="#shortdefault">Short-trained default ↓</a><a href="#longrepair">Longer repairs ↓</a><a href="#closure">Depot closures ↓</a><a href="#loss">Loss prediction ↓</a><a href="#uncertainty">Uncertain moves ↓</a><a href="#override">Planner overrides ↓</a><a href="#overnight">Overnight moves ↓</a><a href="#fleet">Fleet positioning ↓</a><a href="#information">Survey decisions ↓</a><a href="#demand">Changing demand ↓</a><a href="#operations">Dispatch planning ↓</a></nav>
+      </details>
+    </div>
   </header>
   <!-- forecastdefault-feature-start -->
 <article class="latest-study" id="forecastdefault" aria-labelledby="forecastdefault-title"><div><h2 id="forecastdefault-title">When to override the forecast</h2><p>The primary kept the previous forecast on all 272 eligible decisions and retained 21 of 21 catches. The previous forecast therefore accounts for both wins over always switching, with 2,583 more credits and 31 more Friday deliveries. Against fit 211, it earned 1,171 fewer credits and delivered 10 fewer Friday contracts.</p></div><figure class="load-distribution"><figcaption>Fit 73 on 131,072 weeks</figcaption><div class="load-bin"><strong>Overrides</strong><span>0</span></div><div class="load-bin"><strong>Friday deliveries vs fit 211</strong><span>-10</span></div><div class="load-bin"><strong>Friday deliveries vs always</strong><span>+31</span></div></figure><nav aria-label="When to override the forecast"><a href="./forecastdefault.html#challenge">Set a service target →</a><a href="./forecastdefault.html#results">Read the four tests →</a><a href="./forecastdefault.html#controls">Inspect the overrides →</a><a href="./forecastdefault.html#own-agent">Benchmark your agent →</a></nav></article>
@@ -118,7 +134,8 @@
       <dt><a href="./language-model.html#decision-credit">Language-model decisions</a></dt><dd>In the decision-level training experiment, the Qwen adapter completed 4 of 21 fresh freight shifts. The base model completed 2 and the dispatcher completed 17.</dd>
     </dl>
   </section>
-  <footer><a href="./index.html">DISPATCH simulator</a><a href="https://github.com/Arhaan2/evalsim-dispatch">Code and reproducible studies ↗</a></footer>
+  <footer><a href="https://arhaan2.github.io/evalsim-site/#contact">Contact EvalSim ↗</a><a href="./index.html">DISPATCH simulator</a><a href="https://github.com/Arhaan2/evalsim-dispatch">Code and reproducible studies ↗</a></footer>
 </main>
+<script type="module" src="./studies.js"></script>
 </body>
 </html>

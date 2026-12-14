@@ -10,26 +10,32 @@
   <meta property="og:type" content="website">
   <title>Buy a fresh survey? · EvalSim DISPATCH</title>
   <link rel="icon" href="./assets/mark.svg?v=2" type="image/svg+xml">
-  <link rel="preload" href="./assets/geist.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./reserve.css">
   <link rel="stylesheet" href="./closes.css">
   <link rel="stylesheet" href="./paid.css">
   <script type="module" src="./paid.js"></script>
+  <link rel="stylesheet" href="./dispatch.css">
 </head>
 <body class="reserve closes paid">
 <a class="skip" href="#desk">Skip to dispatch desk</a>
+<header class="lab-bar">
+  <div class="lab-identity">
+    <a class="brand" href="https://arhaan2.github.io/evalsim-site/" aria-label="EvalSim home"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><span>EvalSim<span class="brand-period" aria-hidden="true">.</span></span></a>
+    <a class="brand-lab" href="./">DISPATCH</a>
+  </div>
+  <nav aria-label="Project links">
+    <a href="./studies.html">Studies</a>
+    <a href="https://github.com/Arhaan2/evalsim-dispatch">GitHub</a>
+    <a class="all-labs" href="https://arhaan2.github.io/evalsim-site/#rl-environments">All labs <span aria-hidden="true">↗</span></a>
+  </nav>
+</header>
 <div class="shell">
-  <aside class="sidebar">
-    <div class="brand-row"><a class="brand" href="./" aria-label="EvalSim DISPATCH home"><img src="./assets/mark.svg?v=2" width="28" height="28" alt=""><span>EvalSim<span class="brand-period" aria-hidden="true">.</span></span></a><span class="product">Dispatch</span></div>
-    <nav class="primary-nav" aria-label="Workspace"><a class="current" href="./paid.html" aria-current="page">Buying a fresh survey</a><a href="./booking.html">Early booking</a><a href="./index.html">DISPATCH home</a><a href="./studies.html">Study library</a></nav>
-    <nav class="resource-nav" aria-label="Project"><a href="https://github.com/Arhaan2/evalsim-dispatch/blob/paid-v1.0.0/PAID.md">Benchmark guide ↗</a><a href="https://arhaan2.github.io/evalsim-site/#contact">Contact EvalSim ↗</a></nav>
-  </aside>
   <main id="desk">
-    <header class="page-heading">
+    <header class="page-heading study-intro">
       <h1>Buy a fresh survey?</h1>
       <p>Before the sixth freight offer, spend one credit for a fresh reading of demand or keep the credit and trade on what you know.</p>
-      <div class="section-links"><a href="./tariff.html">Try survey pricing →</a><a href="#benchmark">See the results ↓</a><a href="#survey-value">Inspect survey decisions ↓</a><a href="#own-agent">Test your agent ↓</a></div>
+      <nav class="study-jumps" aria-label="In this study"><a href="#session">Play a shift</a><a href="#benchmark">See the results ↓</a><a href="#survey-value">Inspect survey decisions ↓</a><a href="#own-agent">Test your agent ↓</a></nav>
     </header>
     <noscript><p>Enable JavaScript to play, or <a href="https://github.com/Arhaan2/evalsim-dispatch/blob/paid-v1.0.0/PAID.md">run the benchmark locally</a>.</p></noscript>
     <section id="session" hidden aria-labelledby="session-heading" data-ui>
@@ -72,6 +78,9 @@ node tools/reserve.mjs --verify paid.json</code></pre>
       <div class="section-links"><a href="https://github.com/Arhaan2/evalsim-dispatch/blob/paid-v1.0.0/PAID.md">Benchmark guide ↗</a><a href="https://github.com/Arhaan2/evalsim-dispatch/blob/paid-v1.0.0/examples/paid-agent.mjs">JavaScript starter ↗</a><a href="https://github.com/Arhaan2/evalsim-dispatch/blob/paid-v1.0.0/examples/paid_agent.py">Python starter ↗</a><a href="https://arhaan2.github.io/evalsim-site/#contact">Discuss your workflow ↗</a></div>
       <div id="upload" hidden><label for="report-file"><strong>Verify your report</strong></label><p class="description" id="upload-help">Choose a saved report from any public split. Your browser replays the decisions and checks the charges locally.</p><input type="file" id="report-file" accept=".json,application/json" aria-describedby="upload-help"><p id="report-status" role="status"></p><div id="report-result"></div></div>
     </section>
+    <nav class="related-studies" aria-label="Related studies and resources">
+      <a href="./index.html">DISPATCH home</a><a href="https://github.com/Arhaan2/evalsim-dispatch/blob/paid-v1.0.0/PAID.md">Benchmark guide ↗</a><a href="https://arhaan2.github.io/evalsim-site/#contact">Contact EvalSim ↗</a><a href="./tariff.html">Try survey pricing →</a>
+    </nav>
     <footer><span>EvalSim DISPATCH</span><a href="./booking.html">Previous booking study</a></footer>
   </main>
 </div>

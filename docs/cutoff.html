@@ -16,21 +16,29 @@
   <meta name="twitter:card" content="summary_large_image">
   <title>Inventory cutoff lab · EvalSim DISPATCH</title>
   <link rel="icon" href="./assets/mark.svg?v=2" type="image/svg+xml">
-  <link rel="preload" href="./assets/geist.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./cutoff.css">
   <script type="module" src="./cutoff.js"></script>
+  <link rel="stylesheet" href="./dispatch.css">
 </head>
 <body class="cutoff">
 <a class="skip" href="#desk">Skip to dispatch desk</a>
+<header class="lab-bar">
+  <div class="lab-identity">
+    <a class="brand" href="https://arhaan2.github.io/evalsim-site/" aria-label="EvalSim home"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><span>EvalSim<span class="brand-period" aria-hidden="true">.</span></span></a>
+    <a class="brand-lab" href="./">DISPATCH</a>
+  </div>
+  <nav aria-label="Project links">
+    <a href="./studies.html">Studies</a>
+    <a href="https://github.com/Arhaan2/evalsim-dispatch">GitHub</a>
+    <a class="all-labs" href="https://arhaan2.github.io/evalsim-site/#rl-environments">All labs <span aria-hidden="true">↗</span></a>
+  </nav>
+</header>
 <div class="shell">
-  <aside class="sidebar">
-    <div class="brand-row"><a class="brand" href="./" aria-label="EvalSim DISPATCH home"><img src="./assets/mark.svg?v=2" width="28" height="28" alt=""><span>EvalSim<span class="brand-period" aria-hidden="true">.</span></span></a><span class="product">Dispatch</span></div>
-    <nav class="primary-nav" aria-label="Workspace"><a href="./reserve.html">Freight reserve</a><a href="./index.html">Harbor simulator</a><a class="current" aria-current="page" href="./cutoff.html">Inventory cutoff</a><a href="./language-model.html">Qwen pilot</a><a href="./studies.html">Study library</a></nav>
-    <nav class="resource-nav" aria-label="Project"><a href="https://github.com/Arhaan2/evalsim-dispatch/blob/main/LAB.md">Integration guide ↗</a><a href="https://github.com/Arhaan2/evalsim-dispatch">Source code ↗</a></nav>
-  </aside>
   <main id="desk">
-    <header class="page-heading"><h1>Inventory cutoff lab</h1><p>Two orders are due. One yard has a full load, and the express truck can serve the other customer. Can you get both deliveries there on time?</p></header>
+    <header class="page-heading study-intro"><h1>Inventory cutoff lab</h1><p>Two orders are due. One yard has a full load, and the express truck can serve the other customer. Can you get both deliveries there on time?</p>
+      <nav class="study-jumps" aria-label="In this study"><a href="#shift">Play a shift</a><a href="#cases">Cases</a><a href="#comparison">Compare</a><a href="#evidence-title">Evidence</a></nav>
+    </header>
     <div id="loading" role="status">Opening the dispatch desk…</div><noscript><p>Enable JavaScript to play. You can also run the lab locally using the integration guide below.</p></noscript>
     <section id="shift" aria-labelledby="shift-title" data-ui hidden>
       <div class="shift-top"><div><h2 id="shift-title">Your dispatch desk</h2><p id="case-label" class="muted"></p></div></div>
@@ -63,6 +71,9 @@
     <section class="lab-section" aria-labelledby="evidence-title"><h2 id="evidence-title">Training evidence</h2><div id="cpu-evidence"></div><div id="qwen-evidence" hidden></div><a class="text-link" href="https://github.com/Arhaan2/evalsim-dispatch/tree/main/training/cutoff">Explore the experiment files ↗</a></section>
     <section class="lab-section" aria-labelledby="reserve-title"><h2 id="reserve-title">Try a harder shift</h2><p class="intro">The freight reserve lab gives you two dispatch slots and eight expiring offers. Compare Q-learning with two planners, then score your agent on the same shifts.</p><a class="text-link" href="./reserve.html">Play freight reserve →</a></section>
     <section class="lab-section integrate" aria-labelledby="integrate-title"><div><h2 id="integrate-title">Run your own operator</h2><p class="intro">Use the same observation, available calls and delivery verifier in your own benchmark. The free lab runs locally with Node.js.</p></div><div class="integration-links"><a href="https://github.com/Arhaan2/evalsim-dispatch/blob/main/LAB.md">Open integration guide ↗</a><a href="https://github.com/Arhaan2/evalsim-dispatch/issues/new?template=lab-feedback.yml">Send lab feedback ↗</a><a class="contact" href="https://arhaan2.github.io/evalsim-site/#contact">Discuss your workflow with EvalSim ↗</a></div></section>
+    <nav class="related-studies" aria-label="Related studies and resources">
+      <a href="./reserve.html">Freight reserve</a><a href="./language-model.html">Qwen pilot</a><a href="https://github.com/Arhaan2/evalsim-dispatch/blob/main/LAB.md">Integration guide ↗</a>
+    </nav>
     <footer><span>EvalSim DISPATCH</span><a href="./index.html">Harbor simulator</a></footer>
   </main>
 </div>

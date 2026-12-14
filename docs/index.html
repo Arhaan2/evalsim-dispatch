@@ -20,33 +20,26 @@
     <meta property="og:image:alt" content="The EvalSim DISPATCH freight network around Meridian Harbor with a closed route to Old Town." />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="./assets/mark.svg?v=2" type="image/svg+xml" />
-    <link
-      rel="preload"
-      href="./assets/geist.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
     <link rel="stylesheet" href="./style.css" />
+    <link rel="stylesheet" href="./dispatch.css" />
   </head>
-  <body>
-    <a class="skip" href="#simulator">Skip to simulator</a>
+  <body class="harbor">
+    <a class="skip" href="#desk">Skip to simulator</a>
+    <header class="lab-bar">
+      <div class="lab-identity">
+        <a class="brand" href="https://arhaan2.github.io/evalsim-site/" aria-label="EvalSim home"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><span>EvalSim<span class="brand-period" aria-hidden="true">.</span></span></a>
+        <a class="brand-lab" href="./">DISPATCH</a>
+      </div>
+      <nav aria-label="Project links">
+        <a href="./studies.html">Studies</a>
+        <a href="https://github.com/Arhaan2/evalsim-dispatch">GitHub</a>
+        <a class="all-labs" href="https://arhaan2.github.io/evalsim-site/#rl-environments">All labs <span aria-hidden="true">↗</span></a>
+      </nav>
+    </header>
     <svg aria-hidden="true" class="symbols">
       <defs>
-        <symbol id="i-map" viewBox="0 0 24 24">
-          <path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zm6-3v15m6-12v15" />
-        </symbol>
-        <symbol id="i-chart" viewBox="0 0 24 24">
-          <path d="M3 4v16h18M6 15l4-5 4 2 6-7" />
-        </symbol>
         <symbol id="i-arrow" viewBox="0 0 24 24">
           <path d="M6 18 18 6M7 6h11v11" />
-        </symbol>
-        <symbol id="i-branch" viewBox="0 0 24 24">
-          <circle cx="6" cy="5" r="2.5" />
-          <circle cx="6" cy="19" r="2.5" />
-          <circle cx="18" cy="6" r="2.5" />
-          <path d="M6 8v8m0-2c6 0 12 0 12-5" />
         </symbol>
         <symbol id="i-shuffle" viewBox="0 0 24 24">
           <path
@@ -70,168 +63,22 @@
           <rect x="3" y="5" width="18" height="14" rx="2" />
           <path d="M12 5v14" />
         </symbol>
-        <symbol id="i-book" viewBox="0 0 24 24">
-          <path
-            d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1Zm8 1v14"
-          />
-        </symbol>
         <symbol id="i-harbor" viewBox="0 0 24 24">
           <path d="M3 17h18l-3 4H7zM6 17V4h13l-8 4H6m9-2v6m-2 0h4v3h-4z" />
         </symbol>
       </defs>
     </svg>
     <div class="shell">
-      <aside class="sidebar">
-        <div class="brand-row">
-          <a
-            class="brand"
-            href="#simulator"
-            aria-label="EvalSim Dispatch simulator"
-            ><img src="./assets/mark.svg?v=2" width="28" height="28" alt="" /><span>EvalSim<span class="brand-period" aria-hidden="true">.</span></span></a
-          ><span class="product">Dispatch</span>
-        </div>
-        <nav class="primary-nav" aria-label="Workspace">
-          <a href="#simulator" class="current"
-            ><svg class="icon"><use href="#i-map" /></svg>Simulator</a
-          ><a href="#evidence"
-            ><svg class="icon"><use href="#i-chart" /></svg>Training evidence</a
-          ><a href="./studies.html"
-            ><svg class="icon"><use href="#i-book" /></svg>Study library</a
-          ><a href="./forecastdefault.html#challenge"
-            ><svg class="icon"><use href="#i-book" /></svg>Forecast overrides</a
-          ><a href="./vetosave.html#challenge"
-            ><svg class="icon"><use href="#i-book" /></svg>Restoring Friday vetoes</a
-          ><a href="./vetokeep.html#challenge"
-            ><svg class="icon"><use href="#i-book" /></svg>When to keep a veto</a
-          ><a href="./vetoguard.html#challenge"
-            ><svg class="icon"><use href="#i-book" /></svg>Friday veto guard</a
-          ><a href="./fridayservice.html#challenge"
-            ><svg class="icon"><use href="#i-book" /></svg>Friday service challenge</a
-          ><a href="./reopenswitch.html#results"
-            ><svg class="icon"><use href="#i-book" /></svg>Reopened depots</a
-          ><a href="./fridayreturn.html#results"
-            ><svg class="icon"><use href="#i-book" /></svg>Friday morning dispatch</a
-          ><a href="./fridayguard.html#results"
-            ><svg class="icon"><use href="#i-book" /></svg>Friday protection study</a
-          ><a href="./preposition.html#play"
-            ><svg class="icon"><use href="#i-map" /></svg>Save Friday’s delivery</a
-          ><a href="./addguard.html#play"
-            ><svg class="icon"><use href="#i-map" /></svg>Fit 73’s extra moves</a
-          ><a href="./switchcost.html#play"
-            ><svg class="icon"><use href="#i-map" /></svg>Costly switches</a
-          ><a href="./moverecall.html#play"
-            ><svg class="icon"><use href="#i-map" /></svg>Missed moves</a
-          ><a href="./longmove.html#play"
-            ><svg class="icon"><use href="#i-map" /></svg>Profitable long moves</a
-          ><a href="./shortdefault.html#play"
-            ><svg class="icon"><use href="#i-map" /></svg>Short-trained default</a
-          ><a href="./longrepair.html#play"
-            ><svg class="icon"><use href="#i-map" /></svg>Longer depot repairs</a
-          ><a href="./closure.html#play"
-            ><svg class="icon"><use href="#i-map" /></svg>Depot closure</a
-          ><a href="./loss.html"
-            ><svg class="icon"><use href="#i-compare" /></svg>Loss prediction</a
-          ><a href="./uncertainty.html"
-            ><svg class="icon"><use href="#i-compare" /></svg>Uncertain moves</a
-          ><a href="./override.html"
-            ><svg class="icon"><use href="#i-compare" /></svg>Planner overrides</a
-          ><a href="./overnight.html"
-            ><svg class="icon"><use href="#i-map" /></svg>Overnight moves</a
-          ><a href="./fleetweek.html"
-            ><svg class="icon"><use href="#i-map" /></svg>Five-day fleet</a
-          ><a href="./waitcost.html#benchmark"
-            ><svg class="icon"><use href="#i-compare" /></svg>Cost of waiting</a
-          ><a href="./loadchoice.html#benchmark"
-            ><svg class="icon"><use href="#i-compare" /></svg>Load choice</a
-          ><a href="./lastslot.html"
-            ><svg class="icon"><use href="#i-compare" /></svg>One slot left</a
-          ><a href="./tariff.html"
-            ><svg class="icon"><use href="#i-compare" /></svg>Survey pricing</a
-          ><a href="./paid.html"
-            ><svg class="icon"><use href="#i-compare" /></svg>Buy a survey</a
-          ><a href="./booking.html"
-            ><svg class="icon"><use href="#i-compare" /></svg>Booking lab</a
-          ><a href="./reserve.html"
-            ><svg class="icon"><use href="#i-compare" /></svg>Freight reserve</a
-          ><a href="./cutoff.html"
-            ><svg class="icon"><use href="#i-harbor" /></svg>Cutoff lab</a
-          ><a href="./language-model.html"
-            ><svg class="icon"><use href="#i-book" /></svg>Qwen pilot</a
-          >
-        </nav>
-        <section class="setup" aria-labelledby="setup-title">
-          <h2 id="setup-title">Episode setup</h2>
-          <label for="scenario">Disruption</label
-          ><select id="scenario" disabled>
-            <option>Loading scenarios…</option>
-          </select>
-          <button
-            class="quiet options"
-            id="options"
-            type="button"
-            aria-expanded="false"
-          >
-            Episode options
-          </button>
-          <p id="scenario-detail" class="field-help"></p>
-          <label for="seed">Scenario seed</label>
-          <div class="seed-entry">
-            <input
-              id="seed"
-              type="number"
-              min="0"
-              max="4294967295"
-              inputmode="numeric"
-              value="3000008"
-              required
-            /><button
-              type="button"
-              class="icon-button"
-              id="shuffle"
-              aria-label="Generate a new scenario seed"
-              title="Generate new seed"
-            >
-              <svg class="icon"><use href="#i-shuffle" /></svg>
-            </button>
-          </div>
-          <label for="policy">Operator</label
-          ><select id="policy">
-            <option value="trained">Adaptive RL</option>
-            <option value="uniform">Uniform RL</option>
-            <option value="dispatcher">Dispatcher</option>
-            <option value="planner">Harbor planner</option>
-            <option value="untrained">Before training</option>
-          </select>
-          <label for="rival">Compare with</label
-          ><select id="rival">
-            <option value="untrained">Before training</option>
-            <option value="dispatcher">Dispatcher</option>
-            <option value="planner">Harbor planner</option>
-            <option value="uniform">Uniform RL</option>
-            <option value="trained">Adaptive RL</option>
-          </select>
-          <button id="run" class="primary" type="button" disabled>
-            <svg class="icon"><use href="#i-play" /></svg>Run episode
-          </button>
-          <p id="settings-note" class="field-help" aria-live="polite"></p>
-        </section>
-        <nav class="resource-nav" aria-label="Project resources">
-          <a href="https://github.com/Arhaan2/evalsim-dispatch"
-            ><svg class="icon"><use href="#i-branch" /></svg>Source code<svg
-              class="icon exterior"
-            >
-              <use href="#i-arrow" /></svg
-          ></a>
-        </nav>
-      </aside>
       <main>
         <section id="simulator" aria-labelledby="title">
-          <header class="page-heading">
-            <h1 id="title">Dispatch simulator</h1>
-            <p>
-              Give a learned policy a harbor, a shipping budget, and a
-              disruption. Can it deliver every order on time?
-            </p>
+          <header class="page-heading study-intro">
+            <h1 id="title">Harbor simulator</h1>
+            <p>Close a route or change an order. Compare two dispatch policies and see which shipments arrive on time.</p>
+            <nav class="primary-nav study-jumps" aria-label="Simulator">
+              <a href="#simulator" class="current">Simulator</a>
+              <a href="#evidence">Training evidence</a>
+              <a href="./closure.html#play">Play depot closure <span aria-hidden="true">→</span></a>
+            </nav>
           </header>
           <noscript
             ><p>
@@ -242,99 +89,157 @@
             </p></noscript
           >
           <div id="load-message" role="status">Loading the simulation…</div>
-          <section class="atlas-panel" aria-labelledby="map-title">
-            <header class="panel-heading">
-              <div class="title-icon">
-                <svg class="icon"><use href="#i-harbor" /></svg>
-                <h2 id="map-title">Meridian Harbor</h2>
-              </div>
-              <button
-                id="compare"
+          <div class="harbor-desk" id="desk" tabindex="-1">
+            <section class="setup" aria-labelledby="setup-title">
+            <h2 id="setup-title">Episode setup</h2>
+            <label for="scenario">Disruption</label
+            ><select id="scenario" disabled>
+              <option>Loading scenarios…</option>
+            </select>
+            <button
+              class="quiet options"
+              id="options"
+              type="button"
+              aria-expanded="false"
+            >
+              Episode options
+            </button>
+            <p id="scenario-detail" class="field-help"></p>
+            <label for="seed">Scenario seed</label>
+            <div class="seed-entry">
+              <input
+                id="seed"
+                type="number"
+                min="0"
+                max="4294967295"
+                inputmode="numeric"
+                value="3000008"
+                required
+              /><button
                 type="button"
-                class="quiet small"
-                aria-pressed="false"
-                disabled
+                class="icon-button"
+                id="shuffle"
+                aria-label="Generate a new scenario seed"
+                title="Generate new seed"
               >
-                <svg class="icon"><use href="#i-compare" /></svg>Compare maps
-              </button>
-            </header>
-            <div class="maps">
-              <div class="map-cell" id="first-map">
-                <span class="map-caption"></span>
-                <div class="map-window">
-                  <svg
-                    class="atlas"
-                    id="atlas-primary"
-                    aria-label="Interactive primary operator freight map"
-                  ></svg>
-                </div>
-              </div>
-              <div class="map-cell" id="second-map" hidden>
-                <span class="map-caption"></span>
-                <div class="map-window">
-                  <svg
-                    class="atlas"
-                    id="atlas-comparison"
-                    aria-label="Interactive comparison operator freight map"
-                  ></svg>
-                </div>
-              </div>
-            </div>
-            <div class="node-detail" id="node-detail" hidden></div>
-            <div class="map-legend" aria-label="Map legend">
-              <span><i class="key-diamond"></i>Supplier</span
-              ><span><i class="key-square"></i>Warehouse</span
-              ><span><i class="key-circle"></i>Customer</span
-              ><span><i class="key-broken"></i>Closed route</span
-              ><button
-                class="quiet zoom"
-                id="zoom"
-                type="button"
-                aria-pressed="false"
-              >
-                Enlarge map
+                <svg class="icon"><use href="#i-shuffle" /></svg>
               </button>
             </div>
-            <div class="playback">
-              <button
-                class="icon-button"
-                id="play"
-                aria-label="Play episode"
-                title="Play episode"
-                disabled
-              >
-                <svg class="icon"><use href="#i-play" /></svg></button
-              ><button
-                class="icon-button"
-                id="next"
-                aria-label="Next decision"
-                title="Next decision"
-                disabled
-              >
-                <svg class="icon"><use href="#i-next" /></svg></button
-              ><label class="timeline" for="scrub"
-                ><span class="step-caption"
-                  >Decision <span id="step-count">0 / —</span></span
-                ><input
-                  type="range"
-                  id="scrub"
-                  min="0"
-                  max="1"
-                  value="0"
-                  disabled /></label
-              ><label class="speed"
-                ><span class="sr">Playback speed</span
-                ><select id="speed">
-                  <option value="1">1×</option>
-                  <option value="2">2×</option>
-                  <option value="4">4×</option>
-                </select></label
-              >
-            </div>
-            <div class="fleet-replay-link">
-              <a class="text-action" href="./fleetweek.html#truck-replay">Follow a Fleet Week truck in 3D <span aria-hidden="true">→</span></a>
-            </div>
+            <label for="policy">Operator</label
+            ><select id="policy">
+              <option value="trained">Adaptive RL</option>
+              <option value="uniform">Uniform RL</option>
+              <option value="dispatcher">Dispatcher</option>
+              <option value="planner">Harbor planner</option>
+              <option value="untrained">Before training</option>
+            </select>
+            <label for="rival">Compare with</label
+            ><select id="rival">
+              <option value="untrained">Before training</option>
+              <option value="dispatcher">Dispatcher</option>
+              <option value="planner">Harbor planner</option>
+              <option value="uniform">Uniform RL</option>
+              <option value="trained">Adaptive RL</option>
+            </select>
+            <button id="run" class="primary" type="button" disabled>
+              <svg class="icon"><use href="#i-play" /></svg>Run episode
+            </button>
+            <p id="settings-note" class="field-help" aria-live="polite"></p>
           </section>
+            <section class="atlas-panel" aria-labelledby="map-title">
+              <header class="panel-heading">
+                <div class="title-icon">
+                  <svg class="icon"><use href="#i-harbor" /></svg>
+                  <h2 id="map-title">Meridian Harbor</h2>
+                </div>
+                <button
+                  id="compare"
+                  type="button"
+                  class="quiet small"
+                  aria-pressed="false"
+                  disabled
+                >
+                  <svg class="icon"><use href="#i-compare" /></svg>Compare maps
+                </button>
+              </header>
+              <div class="maps">
+                <div class="map-cell" id="first-map">
+                  <span class="map-caption"></span>
+                  <div class="map-window">
+                    <svg
+                      class="atlas"
+                      id="atlas-primary"
+                      aria-label="Interactive primary operator freight map"
+                    ></svg>
+                  </div>
+                </div>
+                <div class="map-cell" id="second-map" hidden>
+                  <span class="map-caption"></span>
+                  <div class="map-window">
+                    <svg
+                      class="atlas"
+                      id="atlas-comparison"
+                      aria-label="Interactive comparison operator freight map"
+                    ></svg>
+                  </div>
+                </div>
+              </div>
+              <div class="node-detail" id="node-detail" hidden></div>
+              <div class="map-legend" aria-label="Map legend">
+                <span><i class="key-diamond"></i>Supplier</span
+                ><span><i class="key-square"></i>Warehouse</span
+                ><span><i class="key-circle"></i>Customer</span
+                ><span><i class="key-broken"></i>Closed route</span
+                ><button
+                  class="quiet zoom"
+                  id="zoom"
+                  type="button"
+                  aria-pressed="false"
+                >
+                  Enlarge map
+                </button>
+              </div>
+              <div class="playback">
+                <button
+                  class="icon-button"
+                  id="play"
+                  aria-label="Play episode"
+                  title="Play episode"
+                  disabled
+                >
+                  <svg class="icon"><use href="#i-play" /></svg></button
+                ><button
+                  class="icon-button"
+                  id="next"
+                  aria-label="Next decision"
+                  title="Next decision"
+                  disabled
+                >
+                  <svg class="icon"><use href="#i-next" /></svg></button
+                ><label class="timeline" for="scrub"
+                  ><span class="step-caption"
+                    >Decision <span id="step-count">0 / —</span></span
+                  ><input
+                    type="range"
+                    id="scrub"
+                    min="0"
+                    max="1"
+                    value="0"
+                    disabled /></label
+                ><label class="speed"
+                  ><span class="sr">Playback speed</span
+                  ><select id="speed">
+                    <option value="1">1×</option>
+                    <option value="2">2×</option>
+                    <option value="4">4×</option>
+                  </select></label
+                >
+              </div>
+              <div class="fleet-replay-link">
+                <a class="text-action" href="./fleetweek.html#truck-replay">Follow a Fleet Week truck in 3D <span aria-hidden="true">→</span></a>
+              </div>
+            </section>
+          </div>
           <section class="monitor" aria-labelledby="monitor-title">
             <div class="line-heading">
               <h2 id="monitor-title">Checkpoint comparison</h2>
@@ -482,10 +387,13 @@
             ></a>
           </div>
         </section>
+        <details class="study-directory">
+          <summary>More dispatch studies</summary>
+          <nav aria-label="Dispatch studies"><a href="./forecastdefault.html#challenge">Forecast overrides</a><a href="./vetosave.html#challenge">Restoring Friday vetoes</a><a href="./vetokeep.html#challenge">When to keep a veto</a><a href="./vetoguard.html#challenge">Friday veto guard</a><a href="./fridayservice.html#challenge">Friday service challenge</a><a href="./reopenswitch.html#results">Reopened depots</a><a href="./fridayreturn.html#results">Friday morning dispatch</a><a href="./fridayguard.html#results">Friday protection study</a><a href="./preposition.html#play">Save Friday’s delivery</a><a href="./addguard.html#play">Fit 73’s extra moves</a><a href="./switchcost.html#play">Costly switches</a><a href="./moverecall.html#play">Missed moves</a><a href="./longmove.html#play">Profitable long moves</a><a href="./shortdefault.html#play">Short-trained default</a><a href="./longrepair.html#play">Longer depot repairs</a><a href="./closure.html#play">Depot closure</a><a href="./loss.html">Loss prediction</a><a href="./uncertainty.html">Uncertain moves</a><a href="./override.html">Planner overrides</a><a href="./overnight.html">Overnight moves</a><a href="./fleetweek.html">Five-day fleet</a><a href="./waitcost.html#benchmark">Cost of waiting</a><a href="./loadchoice.html#benchmark">Load choice</a><a href="./lastslot.html">One slot left</a><a href="./tariff.html">Survey pricing</a><a href="./paid.html">Buy a survey</a><a href="./booking.html">Booking lab</a><a href="./reserve.html">Freight reserve</a><a href="./cutoff.html">Cutoff lab</a><a href="./language-model.html">Qwen pilot</a></nav>
+        </details>
         <footer>
           <span>EvalSim Dispatch</span
-          ><a href="./assets/geist-license.txt">Typeface license</a
-          ><a href="https://github.com/Arhaan2/evalsim-dispatch"
+          ><a href="https://arhaan2.github.io/evalsim-site/#contact">Contact EvalSim ↗</a><a href="https://github.com/Arhaan2/evalsim-dispatch"
             >GitHub <svg class="icon"><use href="#i-arrow" /></svg
           ></a>
         </footer>
