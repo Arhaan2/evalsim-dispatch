@@ -3,9 +3,18 @@ export function installCaseDesk() {
   const selector = document.getElementById("case-select");
   if (!selector || !cases.length) return;
 
+  // Keep native keyboard and mobile selection while letting long week names wrap.
+  const picker = document.createElement("span");
+  const selectedWeek = document.createElement("span");
+  picker.className = "case-picker";
+  selectedWeek.setAttribute("aria-hidden", "true");
+  selector.before(picker);
+  picker.append(selectedWeek, selector);
+
   function chooseCase(key) {
     const active = cases.find(item => item.dataset.case === key) ?? cases[0];
     selector.value = active.dataset.case;
+    selectedWeek.textContent = selector.selectedOptions[0].textContent;
     for (const item of cases) {
       item.hidden = item !== active;
       item.querySelectorAll("details").forEach(details => { details.open = false; });

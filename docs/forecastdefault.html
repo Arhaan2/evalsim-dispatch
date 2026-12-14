@@ -6,20 +6,30 @@
   <meta name="description" content="Can a dispatcher learn when changing a forecast pays off? Compare Friday deliveries and net credits on fresh weeks and benchmark your own agent.">
   <title>When to override the forecast · EvalSim DISPATCH</title>
   <link rel="icon" href="./assets/mark.svg?v=2" type="image/svg+xml">
-  <link rel="preload" href="./assets/geist.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./studies.css">
   <link rel="stylesheet" href="./overnight.css"><link rel="stylesheet" href="./override.css"><link rel="stylesheet" href="./closure.css">
   <link rel="stylesheet" href="./fridayguard.css"><link rel="stylesheet" href="./fridayservice.css">
   <script type="module" src="./forecastdefault.js"></script>
+  <link rel="stylesheet" href="./dispatch.css">
 </head>
 <body class="library night override closure fridayguard fridayservice"><a class="skip" href="#challenge">Skip to the service challenge</a>
-<header class="library-bar"><a class="brand" href="./index.html" aria-label="EvalSim DISPATCH home"><img src="./assets/mark.svg?v=2" alt="" width="28" height="28"><span>EvalSim<span class="brand-period">.</span></span><span class="product">Dispatch</span></a>
-  <nav aria-label="Study"><a href="./studies.html">Study library</a><a href="#results">Results</a><a href="#challenge">Set a target</a><a href="#own-agent">Scorecards</a></nav></header>
+<header class="lab-bar">
+  <div class="lab-identity">
+    <a class="brand" href="https://arhaan2.github.io/evalsim-site/" aria-label="EvalSim home"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><span>EvalSim<span class="brand-period" aria-hidden="true">.</span></span></a>
+    <a class="brand-lab" href="./">DISPATCH</a>
+  </div>
+  <nav aria-label="Project links">
+    <a href="./studies.html">Studies</a>
+    <a href="https://github.com/Arhaan2/evalsim-dispatch">GitHub</a>
+    <a class="all-labs" href="https://arhaan2.github.io/evalsim-site/#rl-environments">All labs <span aria-hidden="true">↗</span></a>
+  </nav>
+</header>
 <main>
   <section id="shared" class="study-group" hidden aria-labelledby="shared-title"><h2 id="shared-title">Shared agent scorecard</h2>
     <p role="status" id="shared-status"></p><div id="shared-card" hidden></div><a href="#own-agent">Verify the original report or make your own scorecard</a></section>
-  <header class="night-title"><h1>When to override the forecast</h1>
+  <header class="night-title study-intro"><h1>When to override the forecast</h1>
     <p>The dispatcher starts with the previous forecast. Can a learned override earn more on Friday while protecting the deliveries that forecast would save? Compare routes on identical freight, or benchmark your own agent.</p>
+    <nav class="study-jumps" aria-label="Study"><a href="#results">Results</a><a href="#challenge">Set a target</a><a href="#own-agent">Scorecards</a></nav>
     <!-- forecastdefault-verdict-start -->
 <p><strong>On 131,072 fresh weeks, the primary followed the previous forecast on all 272 eligible decisions and retained 21 of 21 catches.</strong> The previous forecast therefore accounts for both wins over always switching, with 2,583 more credits and 31 more Friday deliveries. Against fit 211, it earned 1,171 fewer credits and delivered 10 fewer Friday contracts. <a href="#results">Read the four tests ↓</a></p>
 <!-- forecastdefault-verdict-end -->

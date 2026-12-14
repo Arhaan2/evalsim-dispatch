@@ -6,20 +6,30 @@
   <meta name="description" content="Can a guard keep service-improving vetoes while reversing the costly ones? Compare all three dispatchers on identical weeks and test your own agent.">
   <title>When to keep a veto · EvalSim DISPATCH</title>
   <link rel="icon" href="./assets/mark.svg?v=2" type="image/svg+xml">
-  <link rel="preload" href="./assets/geist.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./studies.css">
   <link rel="stylesheet" href="./overnight.css"><link rel="stylesheet" href="./override.css"><link rel="stylesheet" href="./closure.css">
   <link rel="stylesheet" href="./fridayguard.css"><link rel="stylesheet" href="./fridayservice.css">
   <script type="module" src="./vetokeep.js"></script>
+  <link rel="stylesheet" href="./dispatch.css">
 </head>
 <body class="library night override closure fridayguard fridayservice"><a class="skip" href="#challenge">Skip to the service challenge</a>
-<header class="library-bar"><a class="brand" href="./index.html" aria-label="EvalSim DISPATCH home"><img src="./assets/mark.svg?v=2" alt="" width="28" height="28"><span>EvalSim<span class="brand-period">.</span></span><span class="product">Dispatch</span></a>
-  <nav aria-label="Study"><a href="./studies.html">Study library</a><a href="#results">Results</a><a href="#challenge">Set a target</a><a href="#own-agent">Scorecards</a></nav></header>
+<header class="lab-bar">
+  <div class="lab-identity">
+    <a class="brand" href="https://arhaan2.github.io/evalsim-site/" aria-label="EvalSim home"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><span>EvalSim<span class="brand-period" aria-hidden="true">.</span></span></a>
+    <a class="brand-lab" href="./">DISPATCH</a>
+  </div>
+  <nav aria-label="Project links">
+    <a href="./studies.html">Studies</a>
+    <a href="https://github.com/Arhaan2/evalsim-dispatch">GitHub</a>
+    <a class="all-labs" href="https://arhaan2.github.io/evalsim-site/#rl-environments">All labs <span aria-hidden="true">↗</span></a>
+  </nav>
+</header>
 <main>
   <section id="shared" class="study-group" hidden aria-labelledby="shared-title"><h2 id="shared-title">Shared agent scorecard</h2>
     <p role="status" id="shared-status"></p><div id="shared-card" hidden></div><a href="#own-agent">Verify the original report or make your own scorecard</a></section>
-  <header class="night-title"><h1>When to keep a veto</h1>
+  <header class="night-title study-intro"><h1>When to keep a veto</h1>
     <p>A parent dispatcher turns down a Friday route change. Can the new guard tell whether that would save a delivery or lose one? Compare it with the frozen parent and the previous guard on identical weeks.</p>
+    <nav class="study-jumps" aria-label="Study"><a href="#results">Results</a><a href="#challenge">Set a target</a><a href="#own-agent">Scorecards</a></nav>
     <!-- vetokeep-verdict-start -->
 <p><strong>The new guard passed none of the four tests. Compared with fit 211, it earned 308 fewer credits and delivered 3 fewer Friday contracts.</strong> Against always switching, it earned 230 more credits and delivered 10 more Friday contracts. Both intervals included zero. <a href="#results">See the paired results ↓</a></p>
 <!-- vetokeep-verdict-end -->

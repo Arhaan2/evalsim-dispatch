@@ -6,21 +6,30 @@
   <meta name="description" content="Can a fleet protect Friday deliveries and keep its earnings? Compare new agents with the rolling planner and frozen fits 73, 101 and 211 on identical fresh weeks.">
   <title>Protecting Friday deliveries · EvalSim DISPATCH</title>
   <link rel="icon" href="./assets/mark.svg?v=2" type="image/svg+xml">
-  <link rel="preload" href="./assets/geist.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./studies.css">
   <link rel="stylesheet" href="./overnight.css"><link rel="stylesheet" href="./override.css"><link rel="stylesheet" href="./closure.css">
   <link rel="stylesheet" href="./fridayguard.css">
   <script type="module" src="./fridayguard.js"></script>
+  <link rel="stylesheet" href="./dispatch.css">
 </head>
 <body class="library night override closure fridayguard"><a class="skip" href="#results">Skip to the fresh results</a>
-<header class="library-bar"><a class="brand" href="./index.html" aria-label="EvalSim DISPATCH home"><img src="./assets/mark.svg?v=2" alt="" width="28" height="28"><span>EvalSim<span class="brand-period">.</span></span><span class="product">Dispatch</span></a>
-  <nav aria-label="Study"><a href="./studies.html">Study library</a><a href="#results">Results</a><a href="#friday">Friday loads</a><a href="#own-agent">Scorecards</a></nav></header>
+<header class="lab-bar">
+  <div class="lab-identity">
+    <a class="brand" href="https://arhaan2.github.io/evalsim-site/" aria-label="EvalSim home"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><span>EvalSim<span class="brand-period" aria-hidden="true">.</span></span></a>
+    <a class="brand-lab" href="./">DISPATCH</a>
+  </div>
+  <nav aria-label="Project links">
+    <a href="./studies.html">Studies</a>
+    <a href="https://github.com/Arhaan2/evalsim-dispatch">GitHub</a>
+    <a class="all-labs" href="https://arhaan2.github.io/evalsim-site/#rl-environments">All labs <span aria-hidden="true">↗</span></a>
+  </nav>
+</header>
 <main>
   <section id="shared" class="study-group" hidden aria-labelledby="shared-title"><h2 id="shared-title">Shared agent scorecard</h2>
     <p role="status" id="shared-status"></p><div id="shared-card" hidden></div><a href="#own-agent">Verify the original report or make your own scorecard</a></section>
-  <header class="night-title"><h1>Protecting Friday deliveries</h1>
+  <header class="night-title study-intro"><h1>Protecting Friday deliveries</h1>
     <p>Fit 101 earned more than fit 73 over the week and missed 39 Friday contracts that fit 73 delivered. Can a trained dispatcher protect those pickups and keep its weekly gains?</p>
-    <p class="link-row"><a class="study-action" href="#results">Read the fresh results ↓</a><a href="#historical">Revisit the 39 misses</a></p>
+    <nav class="study-jumps" aria-label="Study"><a href="#results">Results</a><a href="#friday">Friday loads</a><a href="#historical">Revisit the 39 misses</a><a href="#own-agent">Scorecards</a></nav>
   </header>
   <section class="study-group" id="results" aria-labelledby="results-title"><h2 id="results-title">How did the agent do?</h2>
     <!-- fridayguard-results-start -->

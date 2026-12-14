@@ -5,13 +5,24 @@
   <meta name="theme-color" content="#f8f8f1">
   <meta name="description" content="Test an overnight truck move on the same freight, compare RL with the rolling planner, and benchmark your own dispatcher on held-out weeks.">
   <title>Move the empty truck? · EvalSim DISPATCH</title>
-  <link rel="icon" type="image/svg+xml" href="./assets/mark.svg?v=2"><link rel="preload" href="./assets/geist.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./studies.css"><link rel="stylesheet" href="./overnight.css">
+  <link rel="icon" type="image/svg+xml" href="./assets/mark.svg?v=2"><link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./studies.css"><link rel="stylesheet" href="./overnight.css">
   <script type="module" src="./overnight.js"></script>
+  <link rel="stylesheet" href="./dispatch.css">
 </head>
 <body class="library night"><a class="skip" href="#play">Skip to the overnight decision</a>
-<header class="library-bar"><a class="brand" href="./index.html" aria-label="EvalSim DISPATCH home"><img src="./assets/mark.svg?v=2" width="28" height="28" alt=""><span>EvalSim<span class="brand-period">.</span></span><span class="product">Dispatch</span></a><nav aria-label="Study"><a href="./studies.html">Study library</a><a href="#replays">Replays</a><a href="#results">Results</a><a href="#own-agent">Test your agent</a></nav></header>
-<main><header class="night-title"><h1>Move the empty truck?</h1><p>An empty trip this afternoon costs credits. By morning it could put a truck at the only depot that can serve a contract. Make the call on a week from the test.</p></header>
+<header class="lab-bar">
+  <div class="lab-identity">
+    <a class="brand" href="https://arhaan2.github.io/evalsim-site/" aria-label="EvalSim home"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><span>EvalSim<span class="brand-period" aria-hidden="true">.</span></span></a>
+    <a class="brand-lab" href="./">DISPATCH</a>
+  </div>
+  <nav aria-label="Project links">
+    <a href="./studies.html">Studies</a>
+    <a href="https://github.com/Arhaan2/evalsim-dispatch">GitHub</a>
+    <a class="all-labs" href="https://arhaan2.github.io/evalsim-site/#rl-environments">All labs <span aria-hidden="true">↗</span></a>
+  </nav>
+</header>
+<main><header class="night-title study-intro"><h1>Move the empty truck?</h1><p>An empty trip this afternoon costs credits. By morning it could put a truck at the only depot that can serve a contract. Make the call on a week from the test.</p>
+    <nav class="study-jumps" aria-label="Study"><a href="#replays">Replays</a><a href="#results">Results</a><a href="#own-agent">Test your agent</a></nav></header>
 <section id="replays" aria-labelledby="replay-title" class="shift-sheet">
   <div id="play"><h2 id="replay-title">The overnight desk</h2></div>
   <p>Both dispatches start from the same trucks and bookings. After tonight’s choice, the trained agent handles every remaining round on the same freight.</p>
