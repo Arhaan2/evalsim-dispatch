@@ -49,11 +49,16 @@ test("every standalone desk shares EvalSim navigation and reachable section shor
   for (const file of readdirSync(docs).filter((name) => name.endsWith(".html"))) {
     const source = html(file);
     if (file === "fleet-preview.html") {
-      assert.doesNotMatch(source, /class="lab-bar"/);
+      assert.doesNotMatch(source, /class="lab-bar"|lab-menu\.js/);
       continue;
     }
+    assert.equal(source.match(/<script defer src="\.\/lab-menu\.js"><\/script>/g)?.length, 1, file);
     const masthead = source.match(/<header class="lab-bar">[\s\S]*?<\/header>/g);
     assert.equal(masthead?.length, 1, file);
+    // Navigation links must still be available when JavaScript cannot run.
+    assert.doesNotMatch(masthead[0], /\bhidden\b(?!="true")|class="lab-menu"/, file);
+    assert.match(masthead[0], /<nav aria-label="Project links">/, file);
+    assert.ok(masthead[0].includes('href="https://github.com/Arhaan2/evalsim-dispatch"'), file);
     assert.match(source, /class="skip"[\s\S]*class="lab-bar"/, file);
     assert.ok(masthead[0].includes('href="https://arhaan2.github.io/evalsim-site/#rl-environments"'), file);
     assert.ok(masthead[0].includes('href="./studies.html"'), file);
