@@ -126,6 +126,10 @@ function refreshSettingsNote() {
     : "";
 }
 function syncFields() {
+  // Native select controls clip long policy names. Give the selected text room to wrap.
+  for (const select of document.querySelectorAll(".choice-field select")) {
+    select.nextElementSibling.textContent = select.selectedOptions[0]?.text ?? "";
+  }
   const mode = $("scenario").value;
   $("scenario-detail").textContent =
     mode === "challenger"

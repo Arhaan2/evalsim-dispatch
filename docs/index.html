@@ -22,6 +22,7 @@
     <link rel="icon" href="./assets/mark.svg?v=2" type="image/svg+xml" />
     <link rel="stylesheet" href="./style.css" />
     <link rel="stylesheet" href="./dispatch.css" />
+    <script defer src="./lab-menu.js"></script>
   </head>
   <body class="harbor">
     <a class="skip" href="#desk">Skip to simulator</a>
@@ -73,7 +74,7 @@
         <section id="simulator" aria-labelledby="title">
           <header class="page-heading study-intro">
             <h1 id="title">Harbor simulator</h1>
-            <p>Close a route or change an order. Compare two dispatch policies and see which shipments arrive on time.</p>
+            <p>Compare dispatch policies and see which shipments arrive on time when a route closes.</p>
             <nav class="primary-nav study-jumps" aria-label="Simulator">
               <a href="#simulator" class="current">Simulator</a>
               <a href="#evidence">Training evidence</a>
@@ -93,12 +94,16 @@
             <section class="setup" aria-labelledby="setup-title">
             <h2 id="setup-title">Episode setup</h2>
             <label for="scenario">Disruption</label
-            ><select id="scenario" disabled>
-              <option>Loading scenarios…</option>
-            </select>
+            ><div class="choice-field scenario-field">
+              <select id="scenario" disabled>
+                <option>Loading scenarios…</option>
+              </select>
+              <span aria-hidden="true"></span>
+            </div>
             <button
               class="quiet options"
               id="options"
+              aria-controls="seed shuffle policy rival"
               type="button"
               aria-expanded="false"
             >
@@ -126,23 +131,29 @@
               </button>
             </div>
             <label for="policy">Operator</label
-            ><select id="policy">
-              <option value="trained">Adaptive RL</option>
-              <option value="uniform">Uniform RL</option>
-              <option value="dispatcher">Dispatcher</option>
-              <option value="planner">Harbor planner</option>
-              <option value="untrained">Before training</option>
-            </select>
+            ><div class="choice-field policy-field">
+              <select id="policy">
+                <option value="trained">Adaptive RL</option>
+                <option value="uniform">Uniform RL</option>
+                <option value="dispatcher">Dispatcher</option>
+                <option value="planner">Harbor planner</option>
+                <option value="untrained">Before training</option>
+              </select>
+              <span aria-hidden="true"></span>
+            </div>
             <label for="rival">Compare with</label
-            ><select id="rival">
-              <option value="untrained">Before training</option>
-              <option value="dispatcher">Dispatcher</option>
-              <option value="planner">Harbor planner</option>
-              <option value="uniform">Uniform RL</option>
-              <option value="trained">Adaptive RL</option>
-            </select>
-            <button id="run" class="primary" type="button" disabled>
-              <svg class="icon"><use href="#i-play" /></svg>Run episode
+            ><div class="choice-field rival-field">
+              <select id="rival">
+                <option value="untrained">Before training</option>
+                <option value="dispatcher">Dispatcher</option>
+                <option value="planner">Harbor planner</option>
+                <option value="uniform">Uniform RL</option>
+                <option value="trained">Adaptive RL</option>
+              </select>
+              <span aria-hidden="true"></span>
+            </div>
+            <button id="run" class="primary" type="button" aria-label="Run episode" disabled>
+              <svg class="icon"><use href="#i-play" /></svg><span>Run<span class="run-context"> episode</span></span>
             </button>
             <p id="settings-note" class="field-help" aria-live="polite"></p>
           </section>

@@ -8,6 +8,7 @@
   <link rel="icon" href="./assets/mark.svg?v=2" type="image/svg+xml">
   <link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./studies.css">
   <link rel="stylesheet" href="./dispatch.css">
+  <script defer src="./lab-menu.js"></script>
 </head>
 <body class="library">
 <a class="skip" href="#studies">Skip to studies</a>
@@ -29,7 +30,10 @@
     <div class="study-tools">
       <div role="search" hidden>
         <label for="filter">Find a study</label>
-        <input type="search" id="filter" placeholder="Search by keyword" autocomplete="off">
+        <div class="study-search">
+          <input type="search" id="filter" placeholder="Search by keyword" autocomplete="off">
+          <button type="button" id="clear-filter" hidden>Clear</button>
+        </div>
         <output for="filter" id="matches" aria-live="polite"></output>
       </div>
       <details><summary>Browse by topic</summary>

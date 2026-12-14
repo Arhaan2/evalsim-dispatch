@@ -841,7 +841,7 @@ footer > span {
     grid-column: 2;
     grid-row: 1;
   }
-  .setup #scenario,
+  .setup .scenario-field,
   .setup .seed-entry {
     grid-row: 2;
   }
@@ -849,8 +849,8 @@ footer > span {
   .setup label[for="rival"] {
     grid-row: 4;
   }
-  .setup #policy,
-  .setup #rival {
+  .setup .policy-field,
+  .setup .rival-field {
     grid-row: 5;
   }
   .setup select,
@@ -1063,8 +1063,8 @@ footer > span {
       label[for="policy"],
       label[for="rival"],
       .seed-entry,
-      #policy,
-      #rival
+      .policy-field,
+      .rival-field
     ) {
     display: none;
   }
@@ -1089,7 +1089,7 @@ footer > span {
     align-self: center;
   }
   .setup label[for="scenario"],
-  .setup #scenario {
+  .setup .scenario-field {
     grid-column: 1;
   }
   .setup .primary {
@@ -1109,7 +1109,7 @@ footer > span {
     grid-row: 4;
     grid-column: 2;
   }
-  .setup.expanded #policy {
+  .setup.expanded .policy-field {
     grid-row: 5;
     grid-column: 2;
   }
@@ -1117,7 +1117,7 @@ footer > span {
     grid-row: 6;
     grid-column: 1/-1;
   }
-  .setup.expanded #rival {
+  .setup.expanded .rival-field {
     grid-row: 7;
     grid-column: 1/-1;
   }

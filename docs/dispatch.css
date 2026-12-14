@@ -58,6 +58,93 @@
   .lab-bar nav .all-labs { margin-inline-start: auto; padding-inline: .875rem; gap: .625rem; }
 }
 
+/* Enhanced project navigation. Without the button the links stay in flow. */
+.lab-bar .lab-menu { display: none; }
+@media screen and (max-width: 52rem) {
+  .lab-bar:has(.lab-menu) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 44px;
+    gap: 8px;
+    align-items: center;
+    position: relative;
+    z-index: 20;
+    min-height: 72px;
+  }
+  .lab-bar .lab-identity { gap: 0 clamp(8px, 3vw, 16px); }
+  .lab-bar .brand { font-size: 1.5rem; }
+  .lab-bar .brand-lab { font-size: 1.125rem; }
+  .lab-bar .lab-menu {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 44px;
+    height: 44px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: #e5eade;
+    color: #142b23;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .lab-bar .lab-menu span { width: 20px; height: 2px; background: currentColor; }
+  .lab-bar .lab-menu:focus-visible { outline: 3px solid #546d23; outline-offset: 3px; }
+  .lab-bar .lab-menu:active { background: #dbf985; }
+  .lab-menu[aria-expanded="true"] span:first-child { transform: translateY(4px) rotate(45deg); }
+  .lab-menu[aria-expanded="true"] span:last-child { transform: translateY(-4px) rotate(-45deg); }
+  .lab-bar .lab-menu + nav {
+    display: flex;
+    visibility: hidden;
+    position: absolute;
+    top: 100%;
+    inset-inline: 0;
+    width: auto;
+    max-height: calc(100vh - 72px);
+    max-height: calc(100dvh - 72px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    flex-flow: column nowrap;
+    align-items: stretch;
+    justify-content: start;
+    gap: 0;
+    padding: 12px;
+    background: #f8f8f1;
+    color: #142b23;
+    box-shadow: 0 12px 32px #1b25231f;
+    opacity: 0;
+  }
+  .lab-bar .lab-menu[aria-expanded="true"] + nav { visibility: visible; opacity: 1; }
+  .lab-bar .lab-menu + nav > a {
+    flex: none;
+    padding: .75rem;
+    min-height: 44px;
+    font-size: 1rem;
+    line-height: 1.3;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    justify-content: flex-start;
+  }
+  .lab-bar .lab-menu + nav .all-labs { justify-content: space-between; margin: .375rem 0 0; }
+  @media (prefers-reduced-motion: no-preference) {
+    .lab-bar .lab-menu span { transition: transform 180ms cubic-bezier(.2,.8,.2,1); }
+    .lab-bar .lab-menu + nav { transition: opacity 150ms ease-out; }
+  }
+  @media (prefers-contrast: more) {
+    .lab-bar .lab-menu + nav, .lab-bar .lab-menu { outline: 1px solid currentColor; }
+  }
+  @media (forced-colors: active) {
+    .lab-bar .lab-menu span { background: ButtonText; }
+    .lab-bar .lab-menu + nav { border: 1px solid CanvasText; }
+  }
+}
+@media screen and (max-width: 22rem) {
+  .lab-bar .brand { font-size: 1.3125rem; }
+  .lab-bar .brand-lab { font-size: 1rem; }
+}
+
 /* A single reading and working width across the simulator and study pages. */
 body { -webkit-font-smoothing: antialiased; }
 ::selection { background: var(--lime); color: var(--ink); }
@@ -227,11 +314,15 @@ body main :is(.service-panel, .notice-board, .offer-panel, .setup, .study-verdic
   justify-content: space-between;
   align-items: center;
 }
-.study-tools [role=search] { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem 1rem; }
+.study-tools [role=search] { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem 1rem; min-width: 0; }
+.study-search { display: grid; grid-template-columns: minmax(0,1fr) auto; width: min(21rem, 100%); }
+.study-search button { padding: 0 .75rem; border: 0; background: var(--ink); color: var(--paper); }
+.study-search button:hover { background: var(--lime); color: var(--ink); }
+.study-search input::-webkit-search-cancel-button { display: none; }
 .study-tools label { font-weight: 550; }
 .study-tools input {
   padding: .5rem .8rem;
-  width: min(21rem, 100%);
+  width: 100%;
   color: var(--ink);
   border: 1px solid var(--muted);
   background: var(--white);
@@ -302,10 +393,10 @@ body.library .notice-board, .cutoff .schedule, .reserve .offer-panel { backgroun
   .harbor .study-jumps { gap: 0 .8rem; }
   .harbor main .study-intro.page-heading h1, #studies .study-intro h1 { font-size: clamp(2rem, 8.7vw, 3rem); }
   .harbor h1::after, #studies h1::after { width: 1.39em; }
-  .harbor-desk .setup .primary .icon, .harbor-desk #compare .icon { display: none; }
-  .study-tools [role=search] { display: grid; width: 100%; grid-template-columns: minmax(0, auto) 1fr; }
-  .study-tools output { justify-self: end; }
-  .study-tools input { width: 100%; grid-area: 2/1/3/-1; }
+  .harbor-desk #compare .icon { display: none; }
+  .study-tools [role=search] { display: grid; width: 100%; grid-template-columns: minmax(0, auto) minmax(0,1fr); }
+  .study-tools output { justify-self: end; text-align: right; overflow-wrap: anywhere; }
+  .study-search { width: 100%; grid-area: 2/1/3/-1; }
   .study-tools { gap: 0; }
   #studies .latest-study { padding: 1.2rem; }
   .library main table { font-size: .94rem; }
@@ -313,10 +404,8 @@ body.library .notice-board, .cutoff .schedule, .reserve .offer-panel { backgroun
 
 @media (max-width: 22rem) {
   .harbor .study-jumps { font-size: .875rem; gap: .5rem; }
-  .harbor-desk .setup { padding: .75rem; }
   .harbor-desk .panel-heading { padding-inline: .625rem; }
   .harbor-desk .panel-heading h2 { font-size: 1rem; }
-  .harbor-desk .setup #scenario { padding-left: .35rem; }
   .harbor-desk #compare { font-size: .75rem; }
 }
 
@@ -359,14 +448,6 @@ body.library .notice-board, .cutoff .schedule, .reserve .offer-panel { backgroun
 main :is(h2,h3,h4,summary), .cutoff .order p { overflow-wrap: anywhere; }
 main .decision-replay .replay-source, main .decision-replay .replay-source select { min-width: 0; max-width: 100%; }
 .harbor-desk, .cutoff .manifest { container-type: inline-size; }
-@container (max-width: 19rem) {
-  .harbor-desk .setup { grid-template-columns: minmax(0,1fr); gap: .4rem; }
-  .harbor-desk .setup > * { grid-area: auto !important; }
-  .harbor-desk .setup .options { justify-self: start; }
-  .harbor-desk .setup #run { margin-top: .3rem; }
-  .harbor-desk .setup .primary .icon { display: inline; }
-  .harbor-desk .panel-heading { align-items: center; }
-}
 @container (max-width: 17rem) {
   .cutoff .manifest .order { grid-template-columns: minmax(0,1fr); }
 }
@@ -395,4 +476,137 @@ main :is(.manifest, .dispatch-board, .result-strip) > div { min-width: 0; }
 @container (max-width: 15rem) {
   .harbor-desk .playback { justify-content: space-between; }
   .harbor-desk .timeline { flex-basis: 100%; order: 1; }
+}
+
+/* Reach the study directly from its title, even above a long report. */
+#studies .latest-study h2 a {
+  display: inline-flex;
+  align-items: baseline;
+  gap: .5em;
+  min-height: 44px;
+  text-decoration: none;
+}
+#studies .latest-study h2 a::after { content: "→"; font-size: .72em; }
+#studies .latest-study h2 a:hover { text-decoration: underline; text-decoration-thickness: .06em; text-underline-offset: .15em; }
+#studies .latest-study:first-of-type h2 a:focus-visible { outline-color: var(--lime); }
+@media (max-width: 38rem) {
+  body main .study-intro:is(.page-heading, .library-title, .night-title) {
+    padding-top: 1rem;
+    margin-bottom: .875rem;
+    gap: .65rem;
+  }
+  .harbor .setup label[for="scenario"] { align-self: center; margin: 0; }
+  .harbor .setup .options { grid-row: 1; justify-self: end; align-self: center; }
+  .harbor .setup #scenario-detail { grid-column: 1/-1; font-size: .875rem; margin-block: .2rem .1rem; }
+  .harbor-desk .setup { padding: .25rem .875rem .75rem; gap: .2rem .5rem; grid-template-columns: minmax(0,1fr) minmax(min-content, 7rem); }
+  .harbor-desk .setup.expanded label[for="seed"], .harbor-desk .setup.expanded .seed-entry,
+  .harbor-desk .setup.expanded label[for="policy"], .harbor-desk .setup.expanded .policy-field,
+  .harbor-desk .setup.expanded label[for="rival"], .harbor-desk .setup.expanded .rival-field,
+  .harbor-desk .setup.expanded #settings-note { grid-column: 1/-1; grid-row: auto; }
+  .harbor-desk .setup.expanded label:not([for="scenario"]) { margin-top: .5rem; }
+  .harbor-desk .setup .primary .icon { display: none; }
+  .harbor-desk .map-legend {
+    display: grid;
+    grid-template-columns: auto auto minmax(0,1fr);
+    gap: .25rem .6rem;
+    padding: .6rem .75rem;
+  }
+  .harbor-desk .map-legend .zoom {
+    grid-column: 3;
+    grid-row: 1/3;
+    width: auto;
+    font-size: .8125rem;
+    line-height: 1.25;
+    text-align: end;
+  }
+  .harbor .speed select { width: 3.5rem; padding-inline-start: .5rem; }
+  .harbor .map-caption { position: static; padding: .4rem .75rem; font-size: .875rem; }
+  .harbor .table-scroll :is(th, td) { white-space: normal; padding-inline: .18rem; line-height: 1.32; }
+  .harbor .table-scroll :is(th, td):first-child { padding-left: 0; max-width: 7rem; }
+  .harbor .table-scroll :is(th, td):last-child { padding-right: 0; }
+  .harbor .table-scroll .finished { margin-left: 0; }
+  .harbor .table-scroll .policy-mark { margin-right: .25rem; }
+  .harbor .scores td { white-space: nowrap; }
+}
+@media (max-width: 23rem) {
+  .harbor-desk .setup { grid-template-columns: minmax(0,1fr) 4.5rem; }
+  .harbor-desk .setup .options { grid-column: 1/-1; }
+  .harbor-desk .setup .run-context { display: none; }
+  .harbor-desk .setup .primary .icon { display: inline; }
+  .harbor-desk .map-legend { font-size: .75rem; gap: .25rem .45rem; padding-inline: .625rem; }
+  .harbor-desk .map-legend .zoom { font-size: .75rem; }
+  .harbor .playback { gap: .25rem; padding-inline: .5rem; }
+  .harbor .playback .step-caption { font-size: .75rem; }
+}
+
+/* Enlarge map annotations independently of the routes. Zoom keeps its own scale. */
+.map-window { container-type: inline-size; }
+@container (max-width: 700px) {
+  .maps:not(.zoomed) .station { --marker-scale: 1.32; }
+  .maps:not(.zoomed) .station > g > circle { r: 34px; }
+  .maps:not(.zoomed) .station .marker { transform: scale(var(--marker-scale)); }
+  .maps:not(.zoomed) .station :is(text, .station-label) {
+    transform: translate(var(--label-x, 0), var(--label-y, 0)) scale(var(--marker-scale));
+  }
+}
+@container (max-width: 530px) {
+  .maps:not(.zoomed) .station { --marker-scale: 1.8; }
+  .maps:not(.zoomed) .station > g > circle { r: 48px; }
+  .maps:not(.zoomed) .station[data-node="w1"] { --label-x: -16px; }
+  .maps:not(.zoomed) .station[data-node="c2"] { --label-y: -12px; }
+  .maps:not(.zoomed) .route-line { stroke-width: 2.8; }
+}
+@container (max-width: 395px) {
+  .maps:not(.zoomed) .station { --marker-scale: 2.17; }
+  .maps:not(.zoomed) .station > g > circle { r: 61px; }
+  .maps:not(.zoomed) .station[data-node="w1"] { --label-x: -34px; }
+  .maps:not(.zoomed) .station[data-node="c2"] { --label-y: -24px; }
+  .maps:not(.zoomed) .station[data-node="c3"] { --label-x: 8px; }
+}
+@container (max-width: 16rem) {
+  .harbor-desk .setup { grid-template-columns: minmax(0,1fr); gap: .4rem; }
+  .harbor-desk .setup > * { grid-area: auto !important; }
+  .harbor-desk .setup .options { justify-self: start; }
+  .harbor-desk .setup #run { margin-top: .3rem; height: auto; }
+  .harbor-desk .setup .run-context { display: inline; }
+  .harbor-desk .panel-heading { align-items: center; }
+  .harbor-desk .map-legend { grid-template-columns: 1fr; }
+  .harbor-desk .map-legend .zoom { grid-area: auto; margin-left: 0; text-align: start; }
+}
+
+/* Keep the native picker, with a wrapping label for long checkpoint names. */
+.setup .choice-field { position: relative; min-width: 0; }
+.setup .choice-field span:not(:empty) {
+  display: block;
+  min-height: 44px;
+  align-content: center;
+  padding: .35rem 27px .35rem 10px;
+  background: var(--white);
+  border: 1px solid var(--border);
+  color: var(--ink);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.setup .choice-field:has(span:not(:empty))::after {
+  content: "";
+  position: absolute;
+  top: calc(50% - 5px);
+  right: 11px;
+  width: 6px;
+  height: 6px;
+  border: solid var(--muted);
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+.setup .choice-field select:has(+ span:not(:empty)) {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  opacity: 0;
+}
+.setup .choice-field:focus-within { outline: 3px solid var(--lime); outline-offset: 3px; }
+@container (max-width: 16rem) {
+  .harbor-desk .setup { padding-inline: 12px; }
+  .harbor-desk .setup input { padding-inline: 7px; }
 }
